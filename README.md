@@ -3,7 +3,7 @@
 Website for **Grow CT**, a student-run club at Staples High School building produce
 gardens and bringing nutritional education to low-income communities in Connecticut.
 
-Static single-page site. No build step — the files in this repo are what get served.
+Static site: one main page plus the research paper page. No build step — the files in this repo are what get served.
 
 Why things are set up the way they are — and which alternatives were rejected —
 is in [DECISIONS.md](DECISIONS.md).
@@ -12,9 +12,12 @@ is in [DECISIONS.md](DECISIONS.md).
 
 ```
 index.html        The page. Structure and content only.
-styles.css        All styling. CSS custom properties at the top control the palette.
+research.css      Styles for the research paper (homepage section + paper page, print).
+research/         index.html — full text of "Struggles of a Zip Code".
+styles.css        All other styling. CSS custom properties at the top control the palette.
 main.js           Nav behaviour, scroll animations, event calendar, form handling.
-assets/           logo.png, hero-produce.jpg, garden-farm.jpg
+assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
+                  struggles-of-a-zip-code.pdf (the paper + Works Cited)
 _headers          Security + caching headers (Cloudflare).
 _redirects        Path-level redirects. www → apex is a Cloudflare Redirect Rule, not here.
 robots.txt        Crawler rules.
