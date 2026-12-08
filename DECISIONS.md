@@ -159,6 +159,7 @@ its own thank-you page. The `fetch` handler is an upgrade, not the only path.
 **2026-09-06 · Accepted**
 
 Three forms — club signup, contact, and the shop waitlist — post to Formspree.
+(The shop waitlist was removed with the shop section in Dec 2026; see the README.)
 Free plan: unlimited forms, **50 submissions per month across all of them**, two
 notification addresses, 30 days of history.
 

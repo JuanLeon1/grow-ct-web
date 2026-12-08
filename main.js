@@ -67,9 +67,9 @@ navLinksEl.querySelectorAll('a').forEach(a => {
 });
 
 /* ── Formspree forms ──
-   All three post the same way and differ only in what gets swapped out for
-   the confirmation: the submit button for the long forms, the whole form for
-   the inline shop one. That choice is `pickHideTarget`.
+   Both post the same way. `pickHideTarget` chooses what gets swapped out for
+   the confirmation (the submit button for both today; an inline form, like the
+   old shop waitlist, would pass the whole form instead).
 
    Without JS the browser posts natively to the same action and Formspree
    shows its own thank-you page, so these handlers are an enhancement rather
@@ -131,11 +131,9 @@ function wireFormspreeForm(formId, confirmId, pickHideTarget) {
 }
 
 const submitButton = form => form.querySelector('button[type=submit]');
-const wholeForm    = form => form;
 
 wireFormspreeForm('signupForm',  'signupConfirm', submitButton);
 wireFormspreeForm('contactForm', 'contactConfirm', submitButton);
-wireFormspreeForm('notifyForm',  'notifyConfirm',  wholeForm);
 
 /* ============================================================
    FUNDRAISING CALENDAR
