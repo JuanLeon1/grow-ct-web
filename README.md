@@ -33,8 +33,7 @@ color on the site is defined there once.
 
 ## Forms
 
-Three forms post to Formspree: club signup, contact, and the shop waitlist. All
-three go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
+Two forms post to Formspree: club signup and contact. Both go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
 swaps in an inline confirmation, and shows an error message without losing what
 the visitor typed. With JavaScript disabled the browser posts natively to the
 same `action` and Formspree shows its own thank-you page.
@@ -107,15 +106,18 @@ These are placeholders in the current draft and must be replaced:
 
 - [ ] `sitemap.xml` / `index.html` assume the domain is `grow-ct.org` — correct if that changes.
 - [x] **Formspree form IDs.** Wired: club signup `mkjnqwwn`, contact `mrpgyzzp`,
-      kit waitlist `xbgjzrro`. Notifications go to `formspree@grow-ct.org`, via an
+      kit waitlist `xbgjzrro` (unused since the shop section was removed). Notifications go to `formspree@grow-ct.org`, via an
       Email Routing rule. Verified end to end on 2026-09-07: a real submission
       arrived with the templated subject and the submitter's address as Reply-To.
 - [ ] **GoFundMe link.** `index.html` contains
       `https://www.gofundme.com/f/REPLACE-WITH-YOUR-CAMPAIGN` on the donate button.
-- [ ] **Product card photo.** The "Container Garden Kit" card uses a placeholder SVG.
-      A comment in `index.html` shows the `<img>` tag to swap in when a photo exists.
 
 ## Notes
+
+- The "Growing Kits & More" shop section (product card, kit waitlist form, its
+  styles and JS) was removed in Dec 2026 and may come back for fundraising. The
+  last version with it is commit `2016a42`: `git show 2016a42:index.html`, and the
+  same for `styles.css` and `main.js`. The Formspree waitlist form `xbgjzrro` still exists.
 
 - Images are unoptimized (~600 KB total). If page weight becomes a concern, convert
   `hero-produce.jpg` and `garden-farm.jpg` to WebP.
