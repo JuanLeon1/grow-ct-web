@@ -604,8 +604,8 @@ section { overflow: hidden; }
   font-size: 1.1rem;
 }
 
-/* Classes section — cream bg */
-#container-garden-classes { background: var(--cream); }
+/* Container gardens section — cream bg */
+#container-gardens { background: var(--cream); }
 
 /* Fundraising section — slight warm tint */
 #fundraising { background: #f0e9d8; }
