@@ -604,8 +604,27 @@ section { overflow: hidden; }
   font-size: 1.1rem;
 }
 
-/* Classes section — cream bg */
-#container-garden-classes { background: var(--cream); }
+/* Container gardens section — cream bg */
+#container-gardens { background: var(--cream); }
+
+.garden-photo {
+  max-width: 560px;
+  margin: 0;
+}
+.garden-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  background: var(--white);
+}
+.garden-photo figcaption {
+  margin-top: .6rem;
+  font-size: .8rem;
+  color: var(--text-mid);
+}
+.garden-photo figcaption a { text-decoration: underline; text-underline-offset: 2px; }
+.garden-photo figcaption a:hover { color: var(--green); }
 
 /* Fundraising section — slight warm tint */
 #fundraising { background: #f0e9d8; }
