@@ -477,7 +477,7 @@ section { overflow: hidden; }
 }
 
 .partner-names strong { display: block; }
-.partner-names span { color: rgba(245,240,232,.7); font-size: .95rem; }
+.partner-names span { display: block; color: rgba(245,240,232,.7); font-size: .95rem; }
 
 .mission-stat-row {
   display: grid;
