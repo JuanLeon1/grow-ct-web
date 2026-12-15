@@ -507,6 +507,28 @@ section { overflow: hidden; }
   font-weight: 500;
 }
 
+.mission-video {
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+  max-width: 960px;
+}
+
+.mission-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  background: var(--cream);
+}
+
+.mission-video figcaption {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: .92rem;
+  line-height: 1.6;
+  color: rgba(245,240,232,.75);
+}
+
 @media (max-width: 780px) {
   .mission-grid { grid-template-columns: 1fr; gap: 2.5rem; }
   #mission .bg-accent { display: none; }
