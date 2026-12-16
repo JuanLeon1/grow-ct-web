@@ -17,6 +17,7 @@ research/         index.html — full text of "Struggles of a Zip Code".
 styles.css        All other styling. CSS custom properties at the top control the palette.
 main.js           Nav behaviour, scroll animations, event calendar, form handling.
 assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
+                  growct-vision-v1.mp4 + growct-vision-poster-v1.jpg (vision video),
                   struggles-of-a-zip-code.pdf (the paper + Works Cited)
 _headers          Security + caching headers (Cloudflare).
 _redirects        Path-level redirects. www → apex is a Cloudflare Redirect Rule, not here.
