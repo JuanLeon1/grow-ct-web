@@ -509,13 +509,18 @@ section { overflow: hidden; }
 
 .mission-video {
   margin: clamp(3rem, 6vw, 4.5rem) auto 0;
-  max-width: 960px;
+  width: 100%;
+  max-width: 720px;
 }
 
 .mission-video video {
   display: block;
   width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin-inline: auto;
   aspect-ratio: 16 / 9;
+  object-fit: contain;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   background: var(--cream);
