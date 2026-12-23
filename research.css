@@ -44,7 +44,7 @@
   padding: 0 0 2px;
   cursor: pointer;
 }
-.research-pdf-link:hover { color: var(--red); }
+.research-pdf-link:hover { color: var(--green-dark); }
 
 /* ---- the full paper page ---- */
 .paper-nav-back {
@@ -52,7 +52,7 @@
   font-size: .92rem;
   color: var(--green);
 }
-.paper-nav-back:hover { color: var(--red); }
+.paper-nav-back:hover { color: var(--green-dark); }
 
 .paper {
   padding-top: calc(80px + clamp(2.5rem, 6vw, 4rem));
@@ -96,7 +96,7 @@
   overflow-wrap: anywhere;
 }
 .works-cited a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
-.works-cited a:hover { color: var(--red); }
+.works-cited a:hover { color: var(--green-dark); }
 
 /* ---- printing: just the paper, MLA-style ---- */
 @media print {

@@ -84,9 +84,10 @@ for level in levels[1:]:
     previous = level
 
 # ---- JavaScript parses ---------------------------------------------------
-result = subprocess.run(['node', '--check', 'main.js'], capture_output=True, text=True)
-if result.returncode != 0:
-    fail(f'main.js does not parse: {result.stderr.strip().splitlines()[0]}')
+for script in ('main.js', 'growpod.mjs'):
+    result = subprocess.run(['node', '--check', script], capture_output=True, text=True)
+    if result.returncode != 0:
+        fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
 
 # ---- CSS is at least balanced -------------------------------------------
 if css.count('{') != css.count('}'):

@@ -228,7 +228,6 @@ const FUNDRAISING_EVENTS = [
   }
 
   function renderEventsList() {
-    eventsList.innerHTML = '';
 
     const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const upcoming = FUNDRAISING_EVENTS
@@ -238,10 +237,12 @@ const FUNDRAISING_EVENTS = [
       })
       .sort((a, b) => a.date.localeCompare(b.date));
 
-    if (upcoming.length === 0) {
-      eventsList.innerHTML = '<li class="events-empty">No upcoming events yet — check back soon!</li>';
-      return;
-    }
+    /* The calendar only shows once there is something on it; until then the
+       section is one line (already in index.html, so it shows without JS). */
+    if (upcoming.length === 0) return;
+    document.getElementById('calendarCard').hidden = false;
+    document.getElementById('calendarWrap').classList.remove('is-empty');
+    eventsList.innerHTML = '';
 
     upcoming.forEach(ev => {
       const [y, m, d] = ev.date.split('-').map(Number);
@@ -356,7 +357,20 @@ const FUNDRAISING_EVENTS = [
     });
   });
 
-  /* Back/forward, or a link to a crop from elsewhere on the page. */
+  /* A link to a crop from elsewhere on the page (the Grow Pods herb list, or a
+     click on a plant in the 3D pod, which clicks that list). Its guide is
+     hidden until selected, so the browser alone would not scroll to it. */
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#crop-"]');
+    if (!link || tabList.contains(link)) return;
+    const tab = tabs.find(t => `#${t.dataset.crop}` === link.getAttribute('href'));
+    if (!tab) return;
+    e.preventDefault();
+    tab.click();
+    tabList.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  /* Back/forward. */
   window.addEventListener('hashchange', () => {
     const match = fromHash();
     if (match) select(match);
@@ -380,4 +394,25 @@ const FUNDRAISING_EVENTS = [
     if (document.readyState === 'complete') settle();
     else window.addEventListener('load', settle, { once: true });
   }
+})();
+
+/* ── Grow Pod 3D model ──
+   three.js is ~600 KB, so growpod.mjs is only fetched once the Grow Pods
+   section is close to the screen. Without WebGL, or with reduced motion, the
+   static picture in index.html stays and nothing is downloaded. */
+(function initGrowPod() {
+  const stage = document.getElementById('growPod');
+  if (!stage) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+
+  const io = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    import('./growpod.mjs')
+      .then(m => m.mountGrowPod(stage))
+      .catch(err => console.error(`growpod: ${err.message}`)); /* picture stays */
+  }, { rootMargin: '300px 0px' });
+  io.observe(stage);
 })();

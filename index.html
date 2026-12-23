@@ -20,6 +20,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="research.css" />
 </head>
@@ -44,7 +51,7 @@
 
       <ul class="nav-links" id="navLinks">
         <li><a href="#mission">Mission</a></li>
-        <li><a href="#container-gardens">Container Gardens</a></li>
+        <li><a href="#grow-pods">Grow Pods</a></li>
         <li><a href="#crop-guides">Crop Guides</a></li>
         <li><a href="#research">Research</a></li>
         <li><a href="#fundraising">Fundraising</a></li>
@@ -62,10 +69,8 @@
     <div class="container hero-inner">
 
       <div class="hero-text">
-        <div class="hero-eyebrow fade-in">Staples High School, Westport CT</div>
-
         <h1 class="hero-headline fade-in delay-1">
-          Bringing<br /><em>Nutrition</em><br />to Connecticut
+          Bringing<br /><span class="hero-accent">nutrition</span><br />to Connecticut
         </h1>
 
         <p class="hero-sub fade-in delay-2">
@@ -92,18 +97,10 @@
           class="hero-img"
         />
 
-        <!-- Partnership badge -->
-        <div class="hero-badge">
-          <div class="hero-badge-icon">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2C8 2 5 5.5 5 9c0 5 7 13 7 13s7-8 7-13c0-3.5-3-7-7-7z"/>
-            </svg>
-          </div>
-          <div class="hero-badge-text">
-            <strong>Community Partners</strong>
-            <span>Wakeman Town Farm, Green Village Initiative + Filling in the Blanks</span>
-          </div>
-        </div>
+        <p class="hero-partners">
+          <span class="kraft-tag">Westport, CT</span>
+          <span>Community partners: Wakeman Town Farm and Filling in the Blanks</span>
+        </p>
 
       </div>
     </div>
@@ -115,17 +112,11 @@
   ============================================================ -->
   <section id="mission">
 
-    <!-- Decorative SVG leaf -->
-    <svg class="bg-accent" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M200 380C200 380 20 300 20 150C20 70 100 20 200 20C300 20 380 70 380 150C380 300 200 380 200 380Z" fill="white"/>
-      <path d="M200 20V380M20 150Q110 120 200 200Q290 280 380 150" stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"/>
-    </svg>
-
     <div class="container mission-inner">
       <div class="mission-grid">
 
         <div class="mission-left fade-in">
-          <p class="section-label">Who We Are</p>
+          <p class="section-label">Who we are</p>
           <h2 class="section-heading">Our Mission</h2>
           <p class="mission-statement">
             "Teach people how to grow and use fresh produce — improving nutrition across CT."
@@ -151,32 +142,13 @@
           </div>
 
           <div class="partner-box">
-            <p class="partner-box-label">Current Partnerships</p>
+            <p class="partner-box-label">Current partners</p>
             <p class="partner-names">
               <strong>Wakeman Town Farm</strong>
-              <span>+ Green Village Initiative</span>
               <span>+ Filling in the Blanks</span>
             </p>
           </div>
 
-          <div class="mission-stat-row">
-            <div class="stat-card">
-              <strong>CT</strong>
-              <span>Communities served</span>
-            </div>
-            <div class="stat-card">
-              <strong>3</strong>
-              <span>Partner organizations</span>
-            </div>
-            <div class="stat-card">
-              <strong>SHS</strong>
-              <span>Based at Staples HS</span>
-            </div>
-            <div class="stat-card">
-              <strong>25</strong>
-              <span># of Club Members</span>
-            </div>
-          </div>
         </div>
 
       </div>
@@ -207,19 +179,46 @@
 
 
   <!-- ============================================================
-       SECTION 3: CONTAINER GARDENS
+       SECTION 3: GROW PODS
+       The 3D Grow Pod is built in growpod.mjs and only loads when this section
+       scrolls into view (see main.js). Without WebGL, or with reduced motion,
+       the static picture and the herb list below are the whole section.
   ============================================================ -->
-  <section id="container-gardens" class="card-section">
-    <div class="container">
+  <section id="grow-pods" class="card-section">
+    <div class="container growpod-layout">
 
       <div class="card-section-header fade-in">
         <p class="section-label">Education</p>
-        <h2 class="section-heading">Container Gardens</h2>
+        <h2 class="section-heading">Grow Pods</h2>
         <p class="section-sub">
-          Learn how to grow your own produce at home with minimal space. Perfect for
-          apartments, small yards, and beginners.
+          A Grow Pod is a small indoor garden for a kitchen counter: twelve pods,
+          a water tank and a grow light, so herbs grow without a yard or a sunny window.
         </p>
+        <p class="growpod-herbs-label">The herbs in this pod</p>
+        <ul class="growpod-herbs">
+          <li><a href="#crop-basil">Basil</a></li>
+          <li><a href="#crop-chives">Chives</a></li>
+          <li><a href="#crop-parsley">Parsley</a></li>
+          <li><a href="#crop-cilantro">Cilantro</a></li>
+          <li><a href="#crop-thyme">Thyme</a></li>
+          <li><a href="#crop-oregano">Oregano</a></li>
+        </ul>
       </div>
+
+      <figure class="growpod-stage fade-in delay-1" id="growPod">
+        <img
+          class="growpod-fallback"
+          src="assets/growpod-v1.svg"
+          alt="A Grow Pod: a long rounded base with a water window, twelve pods of herbs along the top, and an oval grow light on a pole above"
+          width="1200" height="900"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption class="growpod-controls" hidden>
+          <button type="button" class="growpod-light" id="growPodLight" aria-pressed="true">Light on</button>
+          <span>Drag to turn, scroll to zoom, tap a plant to open its guide</span>
+        </figcaption>
+      </figure>
 
     </div>
   </section>
@@ -243,8 +242,8 @@
     <div class="container">
 
       <div class="card-section-header fade-in">
-        <p class="section-label">Care Guides</p>
-        <h2 class="section-heading">Pick a Crop, Start Growing</h2>
+        <p class="section-label">Care guides</p>
+        <h2 class="section-heading">Pick a crop, start growing</h2>
         <p class="section-sub">
           Choose a plant to see how to pot it, care for it, and harvest it.
         </p>
@@ -293,14 +292,14 @@
 
         <article class="crop-panel" id="crop-chives" aria-labelledby="crop-chives-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-chives-title">Chives</h3>
             <p class="crop-panel-tagline">Mild onion flavor from a tough little plant that grows back after every trim.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧</span>Medium: 2–3 times a week, or when the top layer of soil feels dry</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span>Medium: 2–3 times a week, or when the top layer of soil feels dry</dd></div>
             <div><dt>Best seasons</dt><dd>Spring + Fall</dd></div>
           </dl>
 
@@ -345,14 +344,14 @@
 
         <article class="crop-panel" id="crop-thyme" aria-labelledby="crop-thyme-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-thyme-title">Thyme</h3>
             <p class="crop-panel-tagline">A tough, aromatic herb that prefers to be a little neglected.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>8–10 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧</span>Light: about once a week. Let the soil dry out in between</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span>Light: about once a week. Let the soil dry out in between</dd></div>
             <div><dt>Best seasons</dt><dd>Summer</dd></div>
           </dl>
 
@@ -397,14 +396,14 @@
 
         <article class="crop-panel" id="crop-oregano" aria-labelledby="crop-oregano-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-oregano-title">Oregano</h3>
             <p class="crop-panel-tagline">Hardy and flavorful, and happiest with lots of sun and little water.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>8–10 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧</span>Light: water when the top inch of soil is dry</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span>Light: water when the top inch of soil is dry</dd></div>
             <div><dt>Best seasons</dt><dd>Summer</dd></div>
           </dl>
 
@@ -450,14 +449,14 @@
 
         <article class="crop-panel" id="crop-basil" aria-labelledby="crop-basil-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-basil-title">Basil</h3>
             <p class="crop-panel-tagline">Fast, fragrant, and thirsty. Give it sun, warmth, and plenty of water.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>8–10 hours of sun a day, or a grow light</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧💧</span>Heavy: every 1–2 days. The soil should stay damp, never soggy</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span>Heavy: every 1–2 days. The soil should stay damp, never soggy</dd></div>
             <div><dt>Best seasons</dt><dd>Spring + Summer</dd></div>
           </dl>
 
@@ -503,14 +502,14 @@
 
         <article class="crop-panel" id="crop-cilantro" aria-labelledby="crop-cilantro-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-cilantro-title">Cilantro</h3>
             <p class="crop-panel-tagline">Fast-growing and fresh-tasting, and happiest in mild weather.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧</span>Medium: water when the top inch of soil is dry</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span>Medium: water when the top inch of soil is dry</dd></div>
             <div><dt>Best seasons</dt><dd>Spring, Summer + Fall</dd></div>
           </dl>
 
@@ -555,14 +554,14 @@
 
         <article class="crop-panel" id="crop-parsley" aria-labelledby="crop-parsley-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Herb</span>
+            <span class="kraft-tag">Herb</span>
             <h3 class="crop-panel-title" id="crop-parsley-title">Parsley</h3>
             <p class="crop-panel-tagline">Slow to start, then generous for months.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧</span>Medium: keep the soil evenly moist</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span>Medium: keep the soil evenly moist</dd></div>
             <div><dt>Best seasons</dt><dd>Spring</dd></div>
           </dl>
 
@@ -607,14 +606,14 @@
 
         <article class="crop-panel" id="crop-spinach" aria-labelledby="crop-spinach-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Leafy green</span>
+            <span class="kraft-tag">Leafy green</span>
             <h3 class="crop-panel-title" id="crop-spinach-title">Spinach</h3>
             <p class="crop-panel-tagline">A cool-weather green that grows well in shallow pots, even in winter.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧</span>Medium: keep the soil evenly moist</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span>Medium: keep the soil evenly moist</dd></div>
             <div><dt>Best seasons</dt><dd>Spring, Fall + Winter</dd></div>
           </dl>
 
@@ -659,14 +658,14 @@
 
         <article class="crop-panel" id="crop-lettuce" aria-labelledby="crop-lettuce-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Leafy green</span>
+            <span class="kraft-tag">Leafy green</span>
             <h3 class="crop-panel-title" id="crop-lettuce-title">Lettuce</h3>
             <p class="crop-panel-tagline">A cool-weather crop that grows in a shallow pot and keeps giving.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧💧</span>Heavy: keep the soil evenly moist and check it every day</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span>Heavy: keep the soil evenly moist and check it every day</dd></div>
             <div><dt>Best seasons</dt><dd>Spring + Fall</dd></div>
           </dl>
 
@@ -711,14 +710,14 @@
 
         <article class="crop-panel" id="crop-arugula" aria-labelledby="crop-arugula-title">
           <header class="crop-panel-head">
-            <span class="card-tag">Leafy green</span>
+            <span class="kraft-tag">Leafy green</span>
             <h3 class="crop-panel-title" id="crop-arugula-title">Arugula</h3>
             <p class="crop-panel-tagline">A peppery, fast-growing green that is ready to pick in about a month.</p>
           </header>
 
           <dl class="crop-facts">
             <div><dt>Light</dt><dd>4–6 hours of sun a day</dd></div>
-            <div><dt>Water</dt><dd><span class="crop-drops" aria-hidden="true">💧💧</span>Medium: water when the top inch of soil is dry</dd></div>
+            <div><dt>Water</dt><dd><span class="water-gauge" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span>Medium: water when the top inch of soil is dry</dd></div>
             <div><dt>Best seasons</dt><dd>Spring, Summer + Fall</dd></div>
           </dl>
 
@@ -824,7 +823,7 @@
     <div class="container">
 
       <div class="card-section-header fade-in">
-        <p class="section-label">Support Our Mission</p>
+        <p class="section-label">Support our mission</p>
         <h2 class="section-heading">Fundraising</h2>
         <p class="section-sub">
           Every dollar helps us teach people to build and use Growing Kits, run container
@@ -852,9 +851,9 @@
       <!-- ── EVENTS CALENDAR: to add, edit, or remove an event, scroll down to the
            FUNDRAISING_EVENTS list near the bottom of this file (in the JavaScript
            section) and edit it there. The calendar and list below update automatically. ── -->
-      <div class="calendar-wrap fade-in">
+      <div class="calendar-wrap is-empty fade-in" id="calendarWrap">
 
-        <div class="calendar-card">
+        <div class="calendar-card" id="calendarCard" hidden>
           <div class="calendar-header">
             <button id="calPrev" type="button" class="calendar-nav" aria-label="Previous month">&#8249;</button>
             <h3 id="calMonthLabel" class="calendar-month-label">Month Year</h3>
@@ -867,8 +866,8 @@
         </div>
 
         <div class="calendar-events">
-          <h3>Upcoming Events</h3>
-          <ul id="eventsList" class="events-list"><!-- filled in by JavaScript --></ul>
+          <h3>Upcoming events</h3>
+          <ul id="eventsList" class="events-list"><li class="events-empty">No events are scheduled right now.</li></ul>
         </div>
 
       </div>
@@ -884,7 +883,7 @@
     <div class="container">
 
       <div class="fade-in">
-        <p class="section-label">The People</p>
+        <p class="section-label">The people</p>
         <h2 class="section-heading">Meet the Team</h2>
         <p class="section-sub">Student-run from the ground up. Literally.</p>
       </div>
@@ -921,7 +920,11 @@
           <h3 class="team-name">Mateo Riera</h3>
           <p class="team-role">Director of Club Involvement</p>
           <p class="team-bio">Helps drive student involvement and engagement within the club. Class of 2028.</p>
-        </div>  </section>
+        </div>
+
+      </div>
+    </div>
+  </section>
 
 
   <!-- ============================================================
@@ -932,7 +935,7 @@
       <div class="signup-inner">
 
         <div class="signup-left fade-in">
-          <p class="section-label">Get Involved</p>
+          <p class="section-label">Get involved</p>
           <h2 class="section-heading">Join the Club</h2>
           <p class="section-sub">
             We're a student-run club at Staples High School. Fill out the form to get
@@ -955,12 +958,12 @@
             method="POST"
           >
             <div class="form-group">
-              <label for="signup-name">Full Name <span class="required">*</span></label>
+              <label for="signup-name">Full name <span class="required">*</span></label>
               <input type="text" id="signup-name" name="name" placeholder="Jane Smith" required autocomplete="name" />
             </div>
 
             <div class="form-group">
-              <label for="signup-email">School Email <span class="required">*</span></label>
+              <label for="signup-email">School email <span class="required">*</span></label>
               <input type="email" id="signup-email" name="email" placeholder="jsmith25@westportps.org" required autocomplete="email" />
             </div>
 
@@ -976,7 +979,7 @@
             </div>
 
             <div class="form-group">
-              <label for="signup-why">Why do you want to join? <span class="optional">(Optional)</span></label>
+              <label for="signup-why">Why do you want to join? <span class="optional">(optional)</span></label>
               <textarea id="signup-why" name="why" placeholder="Tell us a bit about yourself and why you're interested..."></textarea>
             </div>
 
@@ -986,12 +989,12 @@
                  silently drops any submission where _gotcha has a value. -->
             <input type="text" name="_gotcha" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-            <button type="submit" class="btn btn-red form-submit">Sign Me Up</button>
+            <button type="submit" class="btn btn-red form-submit">Sign me up</button>
 
             <p class="form-error" id="signupError" role="alert" hidden></p>
 
             <div class="form-confirm" id="signupConfirm" role="status">
-              <p>&#127807; Welcome to Grow CT!</p>
+              <p>Welcome to Grow CT</p>
               <span>We'll be in touch soon with next steps. See you at the garden.</span>
             </div>
           </form>
@@ -1009,14 +1012,14 @@
     <div class="container">
 
       <div class="fade-in">
-        <p class="section-label">Say Hello</p>
+        <p class="section-label">Say hello</p>
         <h2 class="section-heading">Get in Touch</h2>
       </div>
 
       <div class="contact-layout">
 
         <div class="contact-info fade-in delay-1">
-          <h3>We'd love to hear from you.</h3>
+          <h3>Email us or find us on Instagram</h3>
           <p>
             Whether you're a community org interested in partnering, a parent with questions,
             or just curious about what we do — reach out anytime.
@@ -1027,7 +1030,7 @@
               <!-- ── EMAIL: update address if it changes ── -->
               <a href="mailto:info@grow-ct.org">
                 <span class="contact-link-icon">
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                 </span>
                 info@grow-ct.org
               </a>
@@ -1036,7 +1039,7 @@
               <!-- ── INSTAGRAM: link opens in new tab ── -->
               <a href="https://instagram.com/growctorg" target="_blank" rel="noopener noreferrer">
                 <span class="contact-link-icon">
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="white"/></svg>
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
                 </span>
                 @growctorg
               </a>
@@ -1075,7 +1078,7 @@
             <p class="form-error" id="contactError" role="alert" hidden></p>
 
             <div class="form-confirm" id="contactConfirm" role="status">
-              <p>&#10003; Message received!</p>
+              <p>Message received</p>
               <span>We'll get back to you as soon as we can.</span>
             </div>
           </form>
@@ -1100,7 +1103,7 @@
             <span class="footer-logo-text">Grow CT</span>
           </div>
           <p class="footer-tagline">
-            Growing Community Through Food.<br />
+            Growing community through food<br />
             Staples High School &bull; Westport, CT
           </p>
         </div>
@@ -1132,7 +1135,7 @@
       <div class="footer-bottom">
         <p class="footer-copy">&copy; 2026 Grow CT. All rights reserved.</p>
         <a href="https://instagram.com/growctorg" target="_blank" rel="noopener noreferrer" class="footer-instagram">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
           @growctorg
         </a>
       </div>
