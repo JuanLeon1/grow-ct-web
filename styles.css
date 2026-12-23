@@ -556,15 +556,16 @@ section { overflow: hidden; }
 /* ============================================================
    GROW PODS — 3D model (growpod.mjs) with a static picture fallback
 ============================================================ */
-#grow-pods { background: var(--cream); }
+#grow-pods { background: var(--cream); overflow: clip; } /* clip, not hidden: the model sticks while the parts list scrolls */
 
 .growpod-layout {
   display: grid;
   grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  align-items: center;
+  grid-template-rows: auto 1fr;
+  gap: 28px 48px;
 }
 .growpod-layout .card-section-header { margin-bottom: 0; }
+.growpod-stage { grid-column: 2; grid-row: 1 / 3; position: sticky; top: 90px; align-self: start; }
 
 .growpod-herbs-label {
   margin-top: 28px;
@@ -591,12 +592,11 @@ section { overflow: hidden; }
 .growpod-herbs a:hover { background: rgba(45,80,22,.08); border-color: var(--green); }
 .growpod-herbs a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
-.growpod-stage { position: relative; }
 .growpod-fallback,
 .growpod-stage canvas {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   object-fit: contain;
   display: block;
 }
@@ -630,8 +630,30 @@ section { overflow: hidden; }
 .growpod-light[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--cream); }
 .growpod-light:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
+.growpod-parts h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.growpod-parts details { border-top: 1px solid rgba(45,80,22,.18); }
+.growpod-parts details:last-child { border-bottom: 1px solid rgba(45,80,22,.18); }
+.growpod-parts summary {
+  padding: 7px 0;
+  font-size: .95rem;
+  color: var(--green);
+  cursor: pointer;
+}
+.growpod-parts summary:hover,
+.growpod-parts [open] summary { font-weight: 500; }
+.growpod-parts summary:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.growpod-parts p { padding: 0 0 12px 18px; font-size: .92rem; color: var(--text-mid); }
+
 @media (max-width: 900px) {
-  .growpod-layout { grid-template-columns: 1fr; gap: 24px; }
+  .growpod-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .growpod-stage { grid-column: 1; grid-row: auto; position: static; }
+  .growpod-fallback,
+  .growpod-stage canvas { max-height: 45vh; }
+}
+/* Tall phones and tablets: keep the model in view above the parts list */
+@media (max-width: 900px) and (min-height: 700px) {
+  .growpod-stage { position: sticky; top: 64px; z-index: 1; padding-bottom: 12px; background: var(--cream); }
+  .growpod-parts summary { scroll-margin-top: calc(45vh + 170px); } /* tabbing never lands behind it */
 }
 
 /* Fundraising section — slight warm tint */
