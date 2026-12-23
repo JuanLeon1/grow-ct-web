@@ -19,8 +19,9 @@ main.js           Nav behaviour, scroll animations, event calendar, form handlin
                   and lazy-loading the 3D Grow Pod.
 growpod.mjs       The 3D Grow Pod (three.js from jsDelivr, via the import map in
                   index.html). Tries assets/models/growpod-v1.glb first, else
-                  builds the model in code. assets/growpod-v1.svg is a flat drawing of it,
-                  shown without WebGL or with reduced motion.
+                  builds the model in code, piece by piece, so it can be taken
+                  apart. assets/growpod-v2.webp is a picture of it, shown
+                  without WebGL or with reduced motion.
 assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
                   growct-vision-v1.mp4 + growct-vision-poster-v1.jpg (vision video),
                   struggles-of-a-zip-code.pdf (the paper + Works Cited)

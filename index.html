@@ -182,7 +182,7 @@
        SECTION 3: GROW PODS
        The 3D Grow Pod is built in growpod.mjs and only loads when this section
        scrolls into view (see main.js). Without WebGL, or with reduced motion,
-       the static picture and the herb list below are the whole section.
+       the static picture, herb list and parts list below are the whole section.
   ============================================================ -->
   <section id="grow-pods" class="card-section">
     <div class="container growpod-layout">
@@ -191,7 +191,7 @@
         <p class="section-label">Education</p>
         <h2 class="section-heading">Grow Pods</h2>
         <p class="section-sub">
-          A Grow Pod is a small indoor garden for a kitchen counter: twelve pods,
+          A Grow Pod is a small indoor garden for a kitchen counter: six pods,
           a water tank and a grow light, so herbs grow without a yard or a sunny window.
         </p>
         <p class="growpod-herbs-label">The herbs in this pod</p>
@@ -208,17 +208,67 @@
       <figure class="growpod-stage fade-in delay-1" id="growPod">
         <img
           class="growpod-fallback"
-          src="assets/growpod-v1.svg"
-          alt="A Grow Pod: a long rounded base with a water window, twelve pods of herbs along the top, and an oval grow light on a pole above"
-          width="1200" height="900"
+          src="assets/growpod-v2.webp"
+          alt="A Grow Pod: a white base with three buttons, a dark water tank, six pods of herbs along the top, and a wide grow light on a post above"
+          width="1200" height="1200"
           loading="lazy"
           decoding="async"
         />
         <figcaption class="growpod-controls" hidden>
+          <button type="button" class="growpod-light" id="growPodApart" aria-pressed="false" hidden>Take it apart</button>
           <button type="button" class="growpod-light" id="growPodLight" aria-pressed="true">Light on</button>
-          <span>Drag to turn, scroll to zoom, tap a plant to open its guide</span>
+          <span>Drag to turn, scroll to zoom. Tap a part to see what it does, or a plant to open its guide</span>
         </figcaption>
       </figure>
+
+      <!-- data-part matches a name in PARTS in growpod.mjs. Opening one shows it on the 3D model. -->
+      <div class="growpod-parts fade-in">
+        <h3>What’s inside</h3>
+        <details name="growpod-part" data-part="hood">
+          <summary>Light hood</summary>
+          <p>The cover for the grow light. It moves up on the post as the plants get taller.</p>
+        </details>
+        <details name="growpod-part" data-part="leds">
+          <summary>LED board</summary>
+          <p>White, red and blue LEDs that stand in for sunlight, so the garden can sit anywhere in the kitchen.</p>
+        </details>
+        <details name="growpod-part" data-part="post">
+          <summary>Post</summary>
+          <p>Holds the light over the plants. The button on the back lets it slide up and down.</p>
+        </details>
+        <details name="growpod-part" data-part="pods">
+          <summary>Pods</summary>
+          <p>Six baskets, each with a sponge and a herb. The roots grow down through the basket to the water.</p>
+        </details>
+        <details name="growpod-part" data-part="door">
+          <summary>Feed door</summary>
+          <p>Lifts out so you can add water and plant food without moving the plants.</p>
+        </details>
+        <details name="growpod-part" data-part="deck">
+          <summary>Deck</summary>
+          <p>The lid of the tank. It holds the six pods and keeps light off the water.</p>
+        </details>
+        <details name="growpod-part" data-part="gauge">
+          <summary>Fill marker</summary>
+          <p>Stands under the feed door. Pour in water until it reaches the top of the tube.</p>
+        </details>
+        <details name="growpod-part" data-part="pump">
+          <summary>Pump</summary>
+          <p>Pushes water up the spout and over the roots, then lets it drain back into the tank.</p>
+        </details>
+        <details name="growpod-part" data-part="bowl">
+          <summary>Water tank</summary>
+          <p>Holds the water and plant food. It lifts off the base for cleaning.</p>
+        </details>
+        <details name="growpod-part" data-part="base">
+          <summary>Base</summary>
+          <p>The stand, with lights that tell you when to add water or plant food and a button for the grow light.</p>
+        </details>
+        <details name="growpod-part" data-part="power">
+          <summary>Power cord</summary>
+          <p>Plugs into the back of the base and a regular wall outlet.</p>
+        </details>
+      </div>
 
     </div>
   </section>
