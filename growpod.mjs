@@ -8,7 +8,7 @@
 
    loadGrowPod() tries a real model at assets/models/growpod-v1.glb first. A
    loaded model can be turned and clicked (name each pod's node after its crop
-   guide: crop-basil, crop-chives, ...) but not taken apart. */
+   guide: crop-basil, crop-kale, ...) but not taken apart. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -35,8 +35,8 @@ const PARTS = {
 
 /* The six openings in the deck: [x, z, angle of the key tab], from the photos. */
 const HOLES = [
-  ['basil', -8.7, 3.9, 2.6], ['chives', -8.6, -3.6, -0.6], ['parsley', -3.8, 0.2, -0.6],
-  ['cilantro', 4, 0.3, 2.6], ['thyme', 8.7, 3.9, 2.6], ['oregano', 8.6, -3.5, 2.6],
+  ['basil', -8.7, 3.9, 2.6], ['scallions', -8.6, -3.6, -0.6], ['parsley', -3.8, 0.2, -0.6],
+  ['lettuce', 4, 0.3, 2.6], ['spinach', 8.7, 3.9, 2.6], ['kale', 8.6, -3.5, 2.6],
 ];
 
 /* Heights */
@@ -165,7 +165,7 @@ function printed(w, h, pxPerCm, draw) {
     new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
 
-/* ── Herbs ────────────────────────────────────────────────────────────── */
+/* ── Plants ────────────────────────────────────────────────────────────── */
 
 /* Small deterministic random, so the plants look the same on every visit. */
 function rng(seed) {
@@ -196,19 +196,49 @@ const HERB = {
   /*           stems height lean  pairs size  leaf shape           colour  */
   basil:    { n: 7,  h: 5.4, lean: 0.5,  pairs: 5, size: 2.3,  leaf: [0.36, 0, 0.25],  hue: 0x41752a },
   parsley:  { n: 11, h: 4.6, lean: 0.75, pairs: 2, size: 1.45, leaf: [0.5, 3, 0.2],   hue: 0x35682a },
-  cilantro: { n: 12, h: 5,   lean: 0.7,  pairs: 2, size: 1.25, leaf: [0.6, 2, 0.1],   hue: 0x4c8034 },
-  thyme:    { n: 15, h: 4.4, lean: 0.85, pairs: 9, size: 0.5,  leaf: [0.3, 0, 0.1],   hue: 0x64824f },
-  oregano:  { n: 10, h: 4.5, lean: 0.75, pairs: 5, size: 1,    leaf: [0.4, 0, 0.25],  hue: 0x517d38 },
 };
+
+/* Leafy greens: broad leaves straight from the base. stalk is the bare share
+   of the leaf, open how far the oldest leaves lean out, pale how
+   far from the stem the light base reaches. */
+const GREEN = {
+  kale:    { n: 12, size: 5.8, open: 0.8,  stalk: 0.26, width: 0.25, ruffle: 0.075, waves: 5, droop: 0.35, pale: 1.6, hue: 0x44704a },
+  lettuce: { n: 18, size: 4.5, open: 0.95, stalk: 0.04, width: 0.4,  ruffle: 0.07,  waves: 4, droop: 0.25, pale: 2,   hue: 0x74aa36 },
+  spinach: { n: 13, size: 4.6, open: 1.05, stalk: 0.42, width: 0.2,  ruffle: 0,     waves: 0, droop: 0.25, pale: 0.9, hue: 0x2f6b2b },
+};
+
+/* One broad leaf along +z: a stalk, then a blade whose edge can ripple. */
+function broadLeaf({ stalk, width, ruffle, waves, droop }) {
+  const rows = waves ? waves * 6 : 14, cols = 10, pos = [], idx = [];
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows, s = Math.max(0, (t - stalk) / (1 - stalk));
+    const w = Math.max(0.025 * (1 - s), width * Math.sin(Math.PI * s ** 0.8) ** 0.6);
+    for (let j = 0; j <= cols; j++) {
+      const u = (j / cols) * 2 - 1;
+      const wave = ruffle * u ** 4 * Math.min(1, w / width) * Math.sin(s * waves * Math.PI * 2 + (u > 0 ? 1.3 : 0));
+      pos.push(u * w, w * u * u * 0.4 + wave - droop * t * t, t);
+      if (i < rows && j < cols) {
+        const a = i * (cols + 1) + j;
+        idx.push(a, a + cols + 1, a + 1, a + 1, a + cols + 1, a + cols + 2);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 
 /* One merged, vertex-coloured geometry per plant. */
 function plantGeometry(kind, seed) {
   const rand = rng(seed), out = [], col = new THREE.Color();
-  const add = (g, hex, light) => {
+  const base = new THREE.Color(0xe4ebcb), mix = new THREE.Color();
+  const add = (g, hex, light, pale = 0) => {        // pale: how far from the stem the light base reaches
     g.deleteAttribute('uv');
     col.set(hex).offsetHSL((rand() - 0.5) * 0.02, 0, light);
-    const n = g.attributes.position.count, c = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) col.toArray(c, i * 3);
+    const p = g.attributes.position, n = p.count, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) mix.copy(col).lerp(base, pale && Math.max(0, 1 - Math.hypot(p.getX(i), p.getY(i), p.getZ(i)) / pale)).toArray(c, i * 3);
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     out.push(g);
   };
@@ -220,16 +250,29 @@ function plantGeometry(kind, seed) {
       new THREE.Vector3(s * (foot + x), h, c * (foot + x)));
   };
 
-  if (kind === 'chives') {
-    for (let i = 0; i < 42; i++) {
-      const path = curve(rand() * 6.28, rand() * 0.5, 4.6 + rand() * 2.6, rand() * 0.6);
-      const g = new THREE.TubeGeometry(path, 7, 0.085, 5);
+  if (kind === 'scallions') {
+    for (let i = 0; i < 16; i++) {
+      const path = curve(rand() * 6.28, 0.05 + rand() * 0.35, 6 + rand() * 2.4, rand() * 0.6);
+      const g = new THREE.TubeGeometry(path, 12, 0.17, 7);
       const p = g.attributes.position, uv = g.attributes.uv;
-      for (let k = 0; k < p.count; k++) {          // pinch each blade to a tip
+      for (let k = 0; k < p.count; k++) {          // pinch each stalk to a tip
         const t = uv.getX(k), m = path.getPoint(t), s = 1 - t ** 4 * 0.95;
         p.setXYZ(k, m.x + (p.getX(k) - m.x) * s, p.getY(k), m.z + (p.getZ(k) - m.z) * s);
       }
-      add(g, 0x41762f, (rand() - 0.5) * 0.1);
+      add(g, 0x4a8236, (rand() - 0.5) * 0.08, 2);
+    }
+    return mergeGeometries(out);
+  }
+
+  if (GREEN[kind]) {                               // a rosette, youngest leaves in the middle
+    const k = GREEN[kind], blade = broadLeaf(k);
+    for (let i = 0; i < k.n; i++) {
+      const age = (i + 1) / k.n, size = k.size * (0.5 + 0.5 * age) * (0.9 + rand() * 0.2);
+      const g = blade.clone();
+      g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(0, 0.1, 0),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.4 + k.open * age + (rand() - 0.5) * 0.15, i * 2.4, 0, 'YXZ')),
+        new THREE.Vector3(size, size, size)));
+      add(g, k.hue, 0.05 - age * 0.05 + (rand() - 0.5) * 0.04, k.pale);
     }
     return mergeGeometries(out);
   }
@@ -440,7 +483,7 @@ function buildGrowPod() {
   add('door', box(0.3, 0.8, 2.3), white, 0, DECK_Y - 0.5, 4.85);
   add('door', cyl(0.42, 0.9), white, 0, DECK_Y - 0.44, 4.85);
 
-  /* Pods: ribbed basket, growing sponge, paper collar and a herb */
+  /* Pods: ribbed basket, growing sponge, paper collar and a plant */
   const sponge = std(0x4a3522, 1), paper = std(0xf6f3ea, 0.9);
   const leafMat = std(0xffffff, 0.62, { vertexColors: true, side: THREE.DoubleSide });
   const basket = mergeGeometries([
@@ -454,8 +497,8 @@ function buildGrowPod() {
     add(pod, basket, white);
     add(pod, cyl(1.42, 4.9, 1.05), sponge, 0, -2.65, 0);
     add(pod, lathe([[0.75, 0.02], [1.58, 0.02], [1.58, 0.06], [0.75, 0.06], [0.75, 0.02]]), paper);
-    const herb = add(pod, plantGeometry(kind, 101 + i * 37), leafMat, 0, -0.15, 0);
-    herb.userData.crop = `crop-${kind}`;
+    const plant = add(pod, plantGeometry(kind, 101 + i * 37), leafMat, 0, -0.15, 0);
+    plant.userData.crop = `crop-${kind}`;
     parts.pods.add(pod);
   });
 
@@ -580,8 +623,8 @@ export async function mountGrowPod(stage) {
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label',
-    'Interactive 3D Grow Pod with six herbs: basil, chives, parsley, cilantro, thyme and oregano. '
-    + 'Drag or use the arrow keys to turn it. The parts list and herb links next to it hold the same information.');
+    'Interactive 3D Grow Pod with six crops: kale, green leaf lettuce, spinach, basil, parsley and scallions. '
+    + 'Drag or use the arrow keys to turn it. The parts list and crop links next to it hold the same information.');
   stage.prepend(canvas);
 
   /* Whole garden in view: [height to look at, distance], together and apart.
@@ -695,7 +738,7 @@ export async function mountGrowPod(stage) {
   }
   stage.querySelector('.growpod-controls').hidden = false;
 
-  /* A click (not a drag) on a herb opens its guide; on a part, its entry */
+  /* A click (not a drag) on a plant opens its guide; on a part, its entry */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const hitAt = ev => {
     const r = canvas.getBoundingClientRect();
@@ -715,7 +758,7 @@ export async function mountGrowPod(stage) {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
     const hit = hitAt(ev);
     if (hit?.light) return toggle.click();
-    if (hit?.crop) return document.querySelector(`.growpod-herbs a[href="#${hit.crop}"]`)?.click();
+    if (hit?.crop) return document.querySelector(`.growpod-crops a[href$="#${hit.crop}"]`)?.click();
     const entry = details.find(d => d.dataset.part === hit?.part);
     if (entry) entry.open = !entry.open;
     else details.forEach(d => { d.open = false; });

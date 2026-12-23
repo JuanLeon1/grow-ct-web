@@ -3,7 +3,7 @@
 Website for **Grow CT**, a student-run club at Staples High School building produce
 gardens and bringing nutritional education to low-income communities in Connecticut.
 
-Static site: one main page plus the research paper page. No build step — the files in this repo are what get served.
+Static site: one main page, two crop guide pages and the research paper page. No build step — the files in this repo are what get served.
 
 Why things are set up the way they are — and which alternatives were rejected —
 is in [DECISIONS.md](DECISIONS.md).
@@ -12,6 +12,9 @@ is in [DECISIONS.md](DECISIONS.md).
 
 ```
 index.html        The page. Structure and content only.
+crops/            index.html: Available crops, the six crops the club chose, with LetPot
+                  instructions. other/index.html: Other crops, the remaining pot guides.
+crops.js          Turns the guides on both crop pages into tabs.
 research.css      Styles for the research paper (homepage section + paper page, print).
 research/         index.html — full text of "Struggles of a Zip Code".
 styles.css        All other styling. CSS custom properties at the top control the palette.
@@ -20,7 +23,7 @@ main.js           Nav behaviour, scroll animations, event calendar, form handlin
 growpod.mjs       The 3D Grow Pod (three.js from jsDelivr, via the import map in
                   index.html). Tries assets/models/growpod-v1.glb first, else
                   builds the model in code, piece by piece, so it can be taken
-                  apart. assets/growpod-v2.webp is a picture of it, shown
+                  apart. assets/growpod-v3.webp is a picture of it, shown
                   without WebGL or with reduced motion.
 assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
                   growct-vision-v1.mp4 + growct-vision-poster-v1.jpg (vision video),
