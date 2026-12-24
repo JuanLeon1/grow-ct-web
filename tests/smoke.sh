@@ -61,6 +61,8 @@ echo "Checking $BASE"
 
 # ---- the site is there ----------------------------------------------------
 expect_status "$BASE/"                 200 "homepage"
+expect_status "$BASE/crops/"           200 "available crops"
+expect_status "$BASE/crops/other/"     200 "other crops"
 expect_status "$BASE/robots.txt"       200 "robots.txt"
 expect_status "$BASE/sitemap.xml"      200 "sitemap.xml"
 expect_status "$BASE/no-such-page-xyz" 404 "unknown path 404s"
@@ -75,6 +77,7 @@ check_cache() { assert_eq "cache-control $1" "$2" "$(header "$BASE$1" cache-cont
 check_cache /assets/logo.png "public, max-age=31536000, immutable"
 check_cache /styles.css      "public, max-age=3600"
 check_cache /main.js         "public, max-age=3600"
+check_cache /crops.js        "public, max-age=3600"
 check_cache /growpod.mjs     "public, max-age=3600"
 
 # ---- .assetsignore keeps config off the public site -----------------------

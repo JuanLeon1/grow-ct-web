@@ -29,62 +29,73 @@ def strip_comments(html):
     product photo). Checking inside them produces false positives."""
     return re.sub(r'<!--.*?-->', '', html, flags=re.S)
 
-raw = open('index.html', encoding='utf-8').read()
-html = strip_comments(raw)
+PAGES = ['index.html', 'crops/index.html', 'crops/other/index.html']
+raw = ''
 css = open('styles.css', encoding='utf-8').read()
 
-# ---- ids are unique, and every in-page link resolves ----------------------
-ids = re.findall(r'\bid="([^"]+)"', html)
-for dupe in {i for i in ids if ids.count(i) > 1}:
-    fail(f'duplicate id="{dupe}"')
+for page in PAGES:
+    page_raw = open(page, encoding='utf-8').read()
+    raw += page_raw
+    html = strip_comments(page_raw)
 
-for href in sorted(set(re.findall(r'href="#([^"]+)"', html))):
-    if href not in ids:
-        fail(f'link to #{href} but no element has that id')
+    # ---- ids are unique, and every in-page link resolves ----------------------
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    for dupe in {i for i in ids if ids.count(i) > 1}:
+        fail(f'{page}: duplicate id="{dupe}"')
 
-# ---- every locally referenced file is in the repo -------------------------
-for path in sorted(set(re.findall(r'(?:src|href)="(?!https?:|//|#|mailto:|data:)([^"]+)"', html))):
-    if not os.path.exists(path):
-        fail(f'referenced file is missing from the repo: {path}')
+    for href in sorted(set(re.findall(r'href="#([^"]+)"', html))):
+        if href not in ids:
+            fail(f'{page}: link to #{href} but no element has that id')
 
-# ---- images are described -------------------------------------------------
-for tag in re.findall(r'<img\b[^>]*>', html):
-    if not re.search(r'\balt="[^"]+"', tag):
-        fail(f'<img> with no alt text: {tag[:70]}')
+    # ---- every locally referenced file is in the repo -------------------------
+    for path in sorted(set(re.findall(r'(?:src|href)="(?!https?:|//|#|mailto:|data:)([^"]+)"', html))):
+        if not os.path.exists(os.path.join(os.path.dirname(page), path.split('#')[0])):
+            fail(f'{page}: referenced file is missing from the repo: {path}')
 
-# ---- form controls are labelled ------------------------------------------
-for tag in re.findall(r'<(?:input|select|textarea)\b[^>]*>', html):
-    if 'type="hidden"' in tag or 'name="_gotcha"' in tag:
-        continue
-    match = re.search(r'\bid="([^"]+)"', tag)
-    has_label = (match and f'for="{match.group(1)}"' in html) or 'aria-label=' in tag
-    if not has_label:
-        fail(f'form control with no label: {tag[:70]}')
+    # ---- images are described -------------------------------------------------
+    for tag in re.findall(r'<img\b[^>]*>', html):
+        if not re.search(r'\balt="[^"]+"', tag):
+            fail(f'{page}: <img> with no alt text: {tag[:70]}')
 
-# ---- links that open a new tab cannot reach back -------------------------
-for tag in re.findall(r'<a\b[^>]*>', html):
-    if 'target="_blank"' in tag and 'noopener' not in tag:
-        fail(f'target="_blank" without rel="noopener": {tag[:70]}')
+    # ---- form controls are labelled ------------------------------------------
+    for tag in re.findall(r'<(?:input|select|textarea)\b[^>]*>', html):
+        if 'type="hidden"' in tag or 'name="_gotcha"' in tag:
+            continue
+        match = re.search(r'\bid="([^"]+)"', tag)
+        has_label = (match and f'for="{match.group(1)}"' in html) or 'aria-label=' in tag
+        if not has_label:
+            fail(f'{page}: form control with no label: {tag[:70]}')
 
-# ---- forms point at real endpoints ---------------------------------------
-for action in re.findall(r'<form\b[^>]*action="([^"]*)"', html):
-    if 'YOUR_FORM_ID' in action:
-        fail(f'form still points at a placeholder endpoint: {action}')
-form_count = len(re.findall(r'<form\b', html))
-actioned = len(re.findall(r'<form\b[^>]*action=', html))
-if form_count != actioned:
-    fail(f'{form_count - actioned} form(s) have no action, so they cannot work without JS')
+    # ---- links that open a new tab cannot reach back -------------------------
+    for tag in re.findall(r'<a\b[^>]*>', html):
+        if 'target="_blank"' in tag and 'noopener' not in tag:
+            fail(f'{page}: target="_blank" without rel="noopener": {tag[:70]}')
 
-# ---- heading levels do not skip -----------------------------------------
-levels = [int(m) for m in re.findall(r'<h([1-6])\b', html)]
-previous = levels[0] if levels else 1
-for level in levels[1:]:
-    if level > previous + 1:
-        fail(f'heading level jumps from h{previous} to h{level}')
-    previous = level
+    # ---- forms point at real endpoints ---------------------------------------
+    for action in re.findall(r'<form\b[^>]*action="([^"]*)"', html):
+        if 'YOUR_FORM_ID' in action:
+            fail(f'{page}: form still points at a placeholder endpoint: {action}')
+    form_count = len(re.findall(r'<form\b', html))
+    actioned = len(re.findall(r'<form\b[^>]*action=', html))
+    if form_count != actioned:
+        fail(f'{page}: {form_count - actioned} form(s) have no action, so they cannot work without JS')
+
+    # ---- heading levels do not skip -----------------------------------------
+    levels = [int(m) for m in re.findall(r'<h([1-6])\b', html)]
+    previous = levels[0] if levels else 1
+    for level in levels[1:]:
+        if level > previous + 1:
+            fail(f'{page}: heading level jumps from h{previous} to h{level}')
+        previous = level
+
+    # ---- links to a crop on another page land on a guide there -----------
+    for path, anchor in re.findall(r'href="([^"#:]+/)#(crop-(?!guides")[^"]+)"', html):
+        target = os.path.join(os.path.dirname(page), path, 'index.html')
+        if not os.path.exists(target) or f'<article class="crop-panel" id="{anchor}"' not in open(target, encoding='utf-8').read():
+            fail(f'{page}: link to {path}#{anchor} but that page has no such guide')
 
 # ---- JavaScript parses ---------------------------------------------------
-for script in ('main.js', 'growpod.mjs'):
+for script in ('main.js', 'crops.js', 'growpod.mjs'):
     result = subprocess.run(['node', '--check', script], capture_output=True, text=True)
     if result.returncode != 0:
         fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
