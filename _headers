@@ -7,18 +7,3 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-
-/styles.css
-  Cache-Control: public, max-age=3600
-
-/main.js
-  Cache-Control: public, max-age=3600
-
-/crops.js
-  Cache-Control: public, max-age=3600
-
-/smart-garden.js
-  Cache-Control: public, max-age=3600
-
-/growpod.mjs
-  Cache-Control: public, max-age=3600
