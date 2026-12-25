@@ -120,11 +120,10 @@ These are placeholders in the current draft and must be replaced:
 
 - [ ] `sitemap.xml` / `index.html` assume the domain is `grow-ct.org` — correct if that changes.
 - [x] **Formspree form IDs.** Wired: club signup `mkjnqwwn`, contact `mrpgyzzp`,
+      smart garden sign-up `xbgyqoqa` (email arrival verified 2026-12-25),
       kit waitlist `xbgjzrro` (unused since the shop section was removed). Notifications go to `formspree@grow-ct.org`, via an
       Email Routing rule. Verified end to end on 2026-09-07: a real submission
       arrived with the templated subject and the submitter's address as Reply-To.
-- [ ] **Smart garden form ID.** Create the form in Formspree and replace `YOUR_FORM_ID` in
-      `smart-garden/index.html`. The static checks fail until this is done, on purpose.
 - [ ] **GoFundMe link.** `index.html` contains
       `https://www.gofundme.com/f/REPLACE-WITH-YOUR-CAMPAIGN` on the donate button.
 
