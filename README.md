@@ -3,7 +3,7 @@
 Website for **Grow CT**, a student-run club at Staples High School building produce
 gardens and bringing nutritional education to low-income communities in Connecticut.
 
-Static site: one main page, two crop guide pages and the research paper page. No build step — the files in this repo are what get served.
+Static site: one main page, two crop guide pages, the smart garden sign-up and the research paper page. No build step — the files in this repo are what get served.
 
 Why things are set up the way they are — and which alternatives were rejected —
 is in [DECISIONS.md](DECISIONS.md).
@@ -15,6 +15,8 @@ index.html        The page. Structure and content only.
 crops/            index.html: Available crops, the six crops the club chose, with LetPot
                   instructions. other/index.html: Other crops, the remaining pot guides.
 crops.js          Turns the guides on both crop pages into tabs.
+smart-garden/     index.html: the smart garden sign-up form, in English.
+smart-garden.js   Its Spanish and Portuguese text, language tabs and validation.
 research.css      Styles for the research paper (homepage section + paper page, print).
 research/         index.html — full text of "Struggles of a Zip Code".
 styles.css        All other styling. CSS custom properties at the top control the palette.
@@ -24,7 +26,9 @@ growpod.mjs       The 3D Grow Pod (three.js from jsDelivr, via the import map in
                   index.html). Tries assets/models/growpod-v1.glb first, else
                   builds the model in code, piece by piece, so it can be taken
                   apart. assets/growpod-v3.webp is a picture of it, shown
-                  without WebGL or with reduced motion.
+                  without WebGL or with reduced motion. Clicking a plant opens
+                  a close-up with a fact and plays a sound effect,
+                  assets/growpod-audio-v1/<crop>.m4a (made with ElevenLabs).
 assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
                   growct-vision-v1.mp4 + growct-vision-poster-v1.jpg (vision video),
                   struggles-of-a-zip-code.pdf (the paper + Works Cited)
@@ -43,7 +47,7 @@ color on the site is defined there once.
 
 ## Forms
 
-Two forms post to Formspree: club signup and contact. Both go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
+Three forms post to Formspree: club signup, contact and smart garden sign-up. All go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
 swaps in an inline confirmation, and shows an error message without losing what
 the visitor typed. With JavaScript disabled the browser posts natively to the
 same `action` and Formspree shows its own thank-you page.
@@ -116,6 +120,7 @@ These are placeholders in the current draft and must be replaced:
 
 - [ ] `sitemap.xml` / `index.html` assume the domain is `grow-ct.org` — correct if that changes.
 - [x] **Formspree form IDs.** Wired: club signup `mkjnqwwn`, contact `mrpgyzzp`,
+      smart garden sign-up `xbgyqoqa` (email arrival verified 2026-12-25),
       kit waitlist `xbgjzrro` (unused since the shop section was removed). Notifications go to `formspree@grow-ct.org`, via an
       Email Routing rule. Verified end to end on 2026-09-07: a real submission
       arrived with the templated subject and the submitter's address as Reply-To.

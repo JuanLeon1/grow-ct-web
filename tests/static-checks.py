@@ -29,7 +29,7 @@ def strip_comments(html):
     product photo). Checking inside them produces false positives."""
     return re.sub(r'<!--.*?-->', '', html, flags=re.S)
 
-PAGES = ['index.html', 'crops/index.html', 'crops/other/index.html']
+PAGES = ['index.html', 'crops/index.html', 'crops/other/index.html', 'smart-garden/index.html']
 raw = ''
 css = open('styles.css', encoding='utf-8').read()
 
@@ -95,10 +95,28 @@ for page in PAGES:
             fail(f'{page}: link to {path}#{anchor} but that page has no such guide')
 
 # ---- JavaScript parses ---------------------------------------------------
-for script in ('main.js', 'crops.js', 'growpod.mjs'):
+for script in ('main.js', 'crops.js', 'smart-garden.js', 'growpod.mjs'):
     result = subprocess.run(['node', '--check', script], capture_output=True, text=True)
     if result.returncode != 0:
         fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
+
+# ---- every crop in the 3D Grow Pod has a close-up and a clip ---------------
+pod = open('growpod.mjs', encoding='utf-8').read()
+listed = re.search(r'<ul class="growpod-crops">(.*?)</ul>', open('index.html', encoding='utf-8').read(), flags=re.S).group(1)
+for crop in re.findall(r'#crop-([a-z]+)"', listed):
+    if not re.search(rf"^  {crop}: \{{ name: ", pod, flags=re.M):
+        fail(f'growpod.mjs: no close-up in CROPS for {crop}')
+    if not os.path.exists(f'assets/growpod-audio-v1/{crop}.m4a'):
+        fail(f'growpod.mjs: no audio clip for {crop}')
+
+# ---- the smart garden form is fully translated ----------------------------
+garden = open('smart-garden.js', encoding='utf-8').read()
+used = set(re.findall(r'data-i18n="([^"]+)"', open('smart-garden/index.html', encoding='utf-8').read()))
+for lang in ('es', 'pt'):
+    block = re.search(rf'^  {lang}: \{{\n(.*?)^  \}},', garden, flags=re.S | re.M)
+    have = set(re.findall(r'^    (\w+):', block.group(1), flags=re.M)) if block else set()
+    for key in sorted(used - have):
+        fail(f'smart-garden.js: "{key}" has no {lang} translation')
 
 # ---- CSS is at least balanced -------------------------------------------
 if css.count('{') != css.count('}'):
