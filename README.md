@@ -3,7 +3,7 @@
 Website for **Grow CT**, a student-run club at Staples High School building produce
 gardens and bringing nutritional education to low-income communities in Connecticut.
 
-Static site: one main page, two crop guide pages and the research paper page. No build step — the files in this repo are what get served.
+Static site: one main page, two crop guide pages, the smart garden sign-up and the research paper page. No build step — the files in this repo are what get served.
 
 Why things are set up the way they are — and which alternatives were rejected —
 is in [DECISIONS.md](DECISIONS.md).
@@ -15,6 +15,8 @@ index.html        The page. Structure and content only.
 crops/            index.html: Available crops, the six crops the club chose, with LetPot
                   instructions. other/index.html: Other crops, the remaining pot guides.
 crops.js          Turns the guides on both crop pages into tabs.
+smart-garden/     index.html: the smart garden sign-up form, in English.
+smart-garden.js   Its Spanish and Portuguese text, language tabs and validation.
 research.css      Styles for the research paper (homepage section + paper page, print).
 research/         index.html — full text of "Struggles of a Zip Code".
 styles.css        All other styling. CSS custom properties at the top control the palette.
@@ -45,7 +47,7 @@ color on the site is defined there once.
 
 ## Forms
 
-Two forms post to Formspree: club signup and contact. Both go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
+Three forms post to Formspree: club signup, contact and smart garden sign-up. All go through `wireFormspreeForm()` in `main.js`, which posts via `fetch`,
 swaps in an inline confirmation, and shows an error message without losing what
 the visitor typed. With JavaScript disabled the browser posts natively to the
 same `action` and Formspree shows its own thank-you page.
@@ -121,6 +123,8 @@ These are placeholders in the current draft and must be replaced:
       kit waitlist `xbgjzrro` (unused since the shop section was removed). Notifications go to `formspree@grow-ct.org`, via an
       Email Routing rule. Verified end to end on 2026-09-07: a real submission
       arrived with the templated subject and the submitter's address as Reply-To.
+- [ ] **Smart garden form ID.** Create the form in Formspree and replace `YOUR_FORM_ID` in
+      `smart-garden/index.html`. The static checks fail until this is done, on purpose.
 - [ ] **GoFundMe link.** `index.html` contains
       `https://www.gofundme.com/f/REPLACE-WITH-YOUR-CAMPAIGN` on the donate button.
 

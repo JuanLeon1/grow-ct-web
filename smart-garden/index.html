@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Garden Sign-Up — Grow CT</title>
+  <meta name="description" content="Sign up for a free smart garden from Grow CT. Available in English, Spanish and Portuguese." />
+
+  <link rel="canonical" href="https://grow-ct.org/smart-garden/" />
+  <link rel="icon" href="../assets/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../research.css" />
+</head>
+
+<body>
+
+  <nav id="navbar" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="../" class="nav-logo">
+        <img src="../assets/logo.png" alt="Grow CT logo" onerror="this.style.display='none'" />
+        <span class="nav-logo-text">Grow CT</span>
+      </a>
+      <a href="../" class="paper-nav-back">&larr; <span data-i18n="back">Back to Grow CT</span></a>
+    </div>
+  </nav>
+
+  <!-- English lives in this file. Spanish and Portuguese are in
+       ../smart-garden.js, matched by data-i18n.
+       TO EDIT any wording, change it here AND in both translations there.
+       Leave value="..." in English: that is what arrives in the email. -->
+  <main class="garden-page">
+    <div class="container">
+
+      <!-- Shown by smart-garden.js; without JavaScript the page is English only. -->
+      <div class="lang-tabs" id="langTabs" role="group" aria-label="Language / Idioma" hidden>
+        <button type="button" class="lang-tab" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" class="lang-tab" data-lang="es" lang="es" aria-pressed="false">Español</button>
+        <button type="button" class="lang-tab" data-lang="pt" lang="pt-BR" aria-pressed="false">Português</button>
+      </div>
+
+      <header class="garden-intro">
+        <h1 class="section-heading" data-i18n="title">GrowCT Smart Garden Sign-Up</h1>
+        <p data-i18n="intro1">We're working to give away 50 smart gardens (with a grow light and built-in watering) by July 2027. Supply is limited, so signing up doesn't guarantee one. We give priority to households with the greatest need.</p>
+        <p data-i18n="intro2">Your answers are private and only used to choose recipients and contact them. You must be 18 or older to sign up.</p>
+      </header>
+
+      <!-- Formspree form: "Smart garden sign-up" -->
+      <form class="signup-form" id="gardenForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+
+        <h2 data-i18n="about">About you (required)</h2>
+
+        <div class="form-group">
+          <label for="garden-name" data-i18n="name">Full name</label>
+          <input type="text" id="garden-name" name="name" required autocomplete="name" />
+        </div>
+
+        <p class="form-hint" data-i18n="contactHint">Give us an email, a phone number, or both, then pick the one you prefer.</p>
+        <div class="form-group">
+          <label for="garden-email" data-i18n="email">Email</label>
+          <input type="email" id="garden-email" name="email" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="garden-phone" data-i18n="phone">Phone</label>
+          <input type="tel" id="garden-phone" name="phone" autocomplete="tel" pattern="[\d\s\(\)+.\-]{7,}" />
+        </div>
+        <fieldset class="form-group choices">
+          <legend data-i18n="prefer">Which do you prefer?</legend>
+          <label for="garden-prefer-email"><input type="radio" id="garden-prefer-email" name="preferred_contact" value="Email" required /> <span data-i18n="email">Email</span></label>
+          <label for="garden-prefer-phone"><input type="radio" id="garden-prefer-phone" name="preferred_contact" value="Phone" required /> <span data-i18n="phone">Phone</span></label>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="garden-street" data-i18n="street">Street address</label>
+          <input type="text" id="garden-street" name="street" required autocomplete="address-line1" />
+        </div>
+        <div class="form-group">
+          <label for="garden-town" data-i18n="town">Town</label>
+          <input type="text" id="garden-town" name="town" required autocomplete="address-level2" />
+        </div>
+        <div class="form-group">
+          <label for="garden-zip" data-i18n="zip">ZIP code</label>
+          <input type="text" id="garden-zip" name="zip" required autocomplete="postal-code" inputmode="numeric" pattern="\d{5}(-\d{4})?" />
+        </div>
+
+        <fieldset class="form-group choices">
+          <legend data-i18n="adult">Are you 18 or older?</legend>
+          <label for="garden-adult-yes"><input type="radio" id="garden-adult-yes" name="adult" value="Yes" required /> <span data-i18n="yes">Yes</span></label>
+          <label for="garden-adult-no"><input type="radio" id="garden-adult-no" name="adult" value="No" required /> <span data-i18n="no">No</span></label>
+          <p class="form-error" id="gardenAdultNote" role="alert" data-i18n="adultNote" hidden>You must be 18 or older to sign up. Please ask an adult in your home to fill this out.</p>
+        </fieldset>
+
+        <h2 data-i18n="household">Your household</h2>
+
+        <div class="form-group">
+          <label for="garden-people" data-i18n="people">How many people live in your home?</label>
+          <input type="number" id="garden-people" name="household_size" min="1" max="30" inputmode="numeric" />
+        </div>
+        <fieldset class="form-group choices">
+          <legend data-i18n="benefits">Does anyone in your home use SNAP, WIC, free or reduced-price school meals, or Medicaid/HUSKY?</legend>
+          <label for="garden-benefits-yes"><input type="radio" id="garden-benefits-yes" name="benefits" value="Yes" /> <span data-i18n="yes">Yes</span></label>
+          <label for="garden-benefits-no"><input type="radio" id="garden-benefits-no" name="benefits" value="No" /> <span data-i18n="no">No</span></label>
+          <label for="garden-benefits-skip"><input type="radio" id="garden-benefits-skip" name="benefits" value="Prefer not to say" /> <span data-i18n="skip">Prefer not to say</span></label>
+        </fieldset>
+        <fieldset class="form-group choices">
+          <legend data-i18n="access">In the past 12 months, has it been hard to afford or get to fresh food?</legend>
+          <label for="garden-access-often"><input type="radio" id="garden-access-often" name="hard_to_get_fresh_food" value="Often" /> <span data-i18n="often">Often</span></label>
+          <label for="garden-access-sometimes"><input type="radio" id="garden-access-sometimes" name="hard_to_get_fresh_food" value="Sometimes" /> <span data-i18n="sometimes">Sometimes</span></label>
+          <label for="garden-access-never"><input type="radio" id="garden-access-never" name="hard_to_get_fresh_food" value="Never" /> <span data-i18n="never">Never</span></label>
+        </fieldset>
+        <div class="form-group">
+          <label for="garden-referral" data-i18n="referral">Did an organization refer you? Which one?</label>
+          <input type="text" id="garden-referral" name="referred_by" />
+        </div>
+
+        <h2 data-i18n="garden">Your garden</h2>
+
+        <fieldset class="form-group choices">
+          <legend data-i18n="spot">Do you have a spot indoors near an outlet for it?</legend>
+          <label for="garden-spot-yes"><input type="radio" id="garden-spot-yes" name="indoor_spot" value="Yes" /> <span data-i18n="yes">Yes</span></label>
+          <label for="garden-spot-no"><input type="radio" id="garden-spot-no" name="indoor_spot" value="No" /> <span data-i18n="no">No</span></label>
+          <label for="garden-spot-unsure"><input type="radio" id="garden-spot-unsure" name="indoor_spot" value="Not sure" /> <span data-i18n="unsure">Not sure</span></label>
+        </fieldset>
+        <div class="form-group">
+          <label for="garden-cook" data-i18n="cook">What do you cook most often?</label>
+          <textarea id="garden-cook" name="cooks_most"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="garden-greens" data-i18n="greens">Which herbs or greens would you use?</label>
+          <textarea id="garden-greens" name="herbs_or_greens"></textarea>
+        </div>
+        <fieldset class="form-group choices">
+          <legend data-i18n="care">Will you add water and plant food when needed?</legend>
+          <label for="garden-care-yes"><input type="radio" id="garden-care-yes" name="will_care_for_it" value="Yes" /> <span data-i18n="yes">Yes</span></label>
+          <label for="garden-care-help"><input type="radio" id="garden-care-help" name="will_care_for_it" value="I'd need help" /> <span data-i18n="needHelp">I'd need help</span></label>
+        </fieldset>
+        <fieldset class="form-group choices">
+          <legend data-i18n="tips">How would you like care tips?</legend>
+          <label for="garden-tips-text"><input type="radio" id="garden-tips-text" name="care_tips_by" value="Text" /> <span data-i18n="tipsText">Text</span></label>
+          <label for="garden-tips-email"><input type="radio" id="garden-tips-email" name="care_tips_by" value="Email" /> <span data-i18n="email">Email</span></label>
+          <label for="garden-tips-print"><input type="radio" id="garden-tips-print" name="care_tips_by" value="Printed" /> <span data-i18n="tipsPrint">Printed</span></label>
+        </fieldset>
+
+        <h2 data-i18n="consent">Consent (required)</h2>
+
+        <div class="form-group choices">
+          <label for="garden-consent"><input type="checkbox" id="garden-consent" name="consent" value="Yes" required /> <span data-i18n="consentText">GrowCT may contact me about my request and check in about my garden.</span></label>
+        </div>
+
+        <input type="hidden" name="language" id="gardenLanguage" value="English" />
+        <input type="hidden" name="subject" value="Smart garden sign-up from {{ name }} ({{ language }})" />
+
+        <!-- Honeypot: hidden with CSS, so only bots fill it in. Formspree
+             silently drops any submission where _gotcha has a value. -->
+        <input type="text" name="_gotcha" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <button type="submit" class="btn btn-red form-submit" data-i18n="submit">Sign up</button>
+
+        <p class="form-error" id="gardenError" role="alert" hidden></p>
+
+        <div class="form-confirm" id="gardenConfirm" role="status">
+          <p data-i18n="thanks">Thank you. We got your sign-up.</p>
+          <span data-i18n="thanksMore">We'll contact you if you're chosen or if we have a question.</span>
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 Grow CT. <span data-i18n="rights">All rights reserved.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../smart-garden.js"></script>
+  <script src="../main.js"></script>
+
+</body>
+</html>

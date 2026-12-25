@@ -51,14 +51,15 @@ tracked.forEach(section => navObserver.observe(section));
 const navToggle = document.getElementById('navToggle');
 const navLinksEl = document.getElementById('navLinks');
 
-navToggle.addEventListener('click', () => {
+/* The smart garden page has no menu, so no toggle. */
+navToggle?.addEventListener('click', () => {
   const open = navLinksEl.classList.toggle('open');
   navToggle.classList.toggle('open', open);
   navToggle.setAttribute('aria-expanded', open);
 });
 
 /* Close mobile nav when a link is clicked */
-navLinksEl.querySelectorAll('a').forEach(a => {
+navLinksEl?.querySelectorAll('a').forEach(a => {
   a.addEventListener('click', () => {
     navLinksEl.classList.remove('open');
     navToggle.classList.remove('open');
@@ -67,13 +68,16 @@ navLinksEl.querySelectorAll('a').forEach(a => {
 });
 
 /* ── Formspree forms ──
-   Both post the same way. `pickHideTarget` chooses what gets swapped out for
-   the confirmation (the submit button for both today; an inline form, like the
+   All post the same way. `pickHideTarget` chooses what gets swapped out for
+   the confirmation (the submit button for all today; an inline form, like the
    old shop waitlist, would pass the whole form instead).
 
    Without JS the browser posts natively to the same action and Formspree
    shows its own thank-you page, so these handlers are an enhancement rather
-   than the only path. */
+   than the only path.
+
+   The smart garden form sets data-sending and data-error in the visitor's
+   language (see smart-garden.js); the others use the English below. */
 function wireFormspreeForm(formId, confirmId, pickHideTarget) {
   const form    = document.getElementById(formId);
   const confirm = document.getElementById(confirmId);
@@ -95,7 +99,7 @@ function wireFormspreeForm(formId, confirmId, pickHideTarget) {
     const label = button.textContent;
     form.dataset.submitting = 'true';
     button.disabled = true;
-    button.textContent = 'Sending…';
+    button.textContent = form.dataset.sending || 'Sending…';
     if (errorEl) errorEl.hidden = true;
 
     try {
@@ -120,7 +124,7 @@ function wireFormspreeForm(formId, confirmId, pickHideTarget) {
       form.reset();
     } catch (err) {
       console.error(`${formId}: ${err.message}`);
-      showError("Sorry — that didn't send. Please try again in a moment, or "
+      showError(form.dataset.error || "Sorry — that didn't send. Please try again in a moment, or "
         + 'reach us at the email address in the Contact section.');
       button.disabled = false;
       button.textContent = label;
@@ -134,6 +138,7 @@ const submitButton = form => form.querySelector('button[type=submit]');
 
 wireFormspreeForm('signupForm',  'signupConfirm', submitButton);
 wireFormspreeForm('contactForm', 'contactConfirm', submitButton);
+wireFormspreeForm('gardenForm',  'gardenConfirm', submitButton);
 
 /* ============================================================
    FUNDRAISING CALENDAR
