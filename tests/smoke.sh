@@ -76,11 +76,11 @@ done
 
 check_cache() { assert_eq "cache-control $1" "$2" "$(header "$BASE$1" cache-control)"; }
 check_cache /assets/logo.png "public, max-age=31536000, immutable"
-check_cache /styles.css      "public, max-age=3600"
-check_cache /main.js         "public, max-age=3600"
-check_cache /crops.js        "public, max-age=3600"
-check_cache /smart-garden.js "public, max-age=3600"
-check_cache /growpod.mjs     "public, max-age=3600"
+check_cache /styles.css      "public, max-age=0, must-revalidate"
+check_cache /main.js         "public, max-age=0, must-revalidate"
+check_cache /crops.js        "public, max-age=0, must-revalidate"
+check_cache /smart-garden.js "public, max-age=0, must-revalidate"
+check_cache /growpod.mjs     "public, max-age=0, must-revalidate"
 
 # ---- .assetsignore keeps config off the public site -----------------------
 for f in /wrangler.jsonc /README.md /DECISIONS.md /_headers /_redirects /.assetsignore; do
