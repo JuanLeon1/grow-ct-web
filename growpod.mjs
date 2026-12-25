@@ -40,20 +40,14 @@ const HOLES = [
 ];
 
 /* A click on a plant flies the camera to `view` (its angle round and down, in
-   radians), shows the fact and plays assets/growpod-audio-v1/<crop>.m4a. */
+   radians), shows how to grow it and plays a click. */
 const CROPS = {
-  kale: { name: 'Kale', latin: 'Brassica oleracea', view: [2.2, 1.12],
-    fact: 'Kale, broccoli, cabbage and cauliflower look like distant relatives. In fact they are all one species, shaped by generations of growers.' },
-  lettuce: { name: 'Green leaf lettuce', latin: 'Lactuca sativa', view: [0.05, 0.98],
-    fact: 'The ancient Egyptians grew lettuce for the oil in its seeds, and carved it on temple walls beside Min, their god of fertility.' },
-  spinach: { name: 'Spinach', latin: 'Spinacia oleracea', view: [0.65, 1.12],
-    fact: 'Spinach travelled east from Persia. By the year 647 it had reached China, where it became known as the Persian vegetable.' },
-  basil: { name: 'Basil', latin: 'Ocimum basilicum', view: [-0.6, 1.2],
-    fact: 'Basil takes its name from the Greek basilikon, meaning royal. An everyday kitchen herb, named for a king.' },
-  parsley: { name: 'Parsley', latin: 'Petroselinum crispum', view: [0.1, 1.0],
-    fact: 'To a black swallowtail butterfly, parsley is a nursery. Its caterpillars feed on the leaves before they take to the air.' },
-  scallions: { name: 'Scallions', latin: 'Allium fistulosum', view: [-2.2, 1.2],
-    fact: 'The word scallion comes from Ascalon, an ancient port on the Mediterranean, whose name the Romans gave to its onions.' },
+  kale: { name: 'Kale', view: [2.2, 1.12] },
+  lettuce: { name: 'Green leaf lettuce', view: [0.05, 0.98] },
+  spinach: { name: 'Spinach', view: [0.65, 1.12] },
+  basil: { name: 'Basil', view: [-0.6, 1.2] },
+  parsley: { name: 'Parsley', view: [0.1, 1.0] },
+  scallions: { name: 'Scallions', view: [-2.2, 1.2] },
 };
 
 /* Heights */
@@ -641,7 +635,7 @@ export async function mountGrowPod(stage) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label',
     'Interactive 3D Grow Pod with six crops: kale, green leaf lettuce, spinach, basil, parsley and scallions. '
-    + 'Drag or use the arrow keys to turn it. Press Enter to visit each plant and read a fact about it, and Escape to go back.');
+    + 'Drag or use the arrow keys to turn it. Press Enter to visit each plant and read how to grow it, and Escape to go back.');
   stage.prepend(canvas);
 
   /* Whole garden in view: [height to look at, distance], together and apart.
@@ -751,7 +745,9 @@ export async function mountGrowPod(stage) {
   }
 
   /* Take apart, and the parts list: opening a part fades the others */
-  const details = [...document.querySelectorAll('.growpod-parts details')];
+  const partsList = document.querySelector('.growpod-parts');
+  const details = [...partsList.querySelectorAll('details')];
+  partsList.addEventListener('toggle', () => { if (!partsList.open) details.forEach(d => { d.open = false; }); });
   const apart = stage.querySelector('#growPodApart');
   const setApart = to => {
     goal = to;
@@ -767,36 +763,94 @@ export async function mountGrowPod(stage) {
     if (id in CROPS) plants[id] ??= o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.1, 0));
   });
   const card = stage.querySelector('.growpod-card'), sound = stage.querySelector('#growPodSound');
-  const audio = new Audio();
+
+  /* One dry "chuh", made in code so there is no file to load: a burst of noise
+     that starts at once and fades fast. Only the highs are filtered out, since
+     losing the lows too sounds hollow. Raise `frequency` for a brighter sound. */
+  let audio = null, click = null, filter = null;
+  const playClick = () => {
+    if (sound.getAttribute('aria-pressed') !== 'true') return;
+    if (!audio) {
+      audio = new AudioContext();
+      const rate = audio.sampleRate;
+      click = audio.createBuffer(1, Math.ceil(rate * 0.045), rate);
+      const wave = click.getChannelData(0);
+      for (let i = 0; i < wave.length; i++) {
+        wave[i] = 1.6 * (Math.random() * 2 - 1) * Math.exp(-i / rate / 0.009) * (1 - i / wave.length);
+      }
+      filter = new BiquadFilterNode(audio, { type: 'lowpass', frequency: 900, Q: -3 });
+      filter.connect(audio.destination);
+    }
+    const source = audio.createBufferSource();
+    source.buffer = click;
+    source.connect(filter);
+    source.start();
+  };
+
+  /* The instructions live in crops/index.html only; copy them from there. */
+  const guide = card.querySelector('.growpod-guide');
+  let guides = null;
+  const showGuide = async id => {
+    guide.textContent = 'Loading…';
+    try {
+      guides ??= fetch('crops/').then(res => {
+        if (!res.ok) throw new Error(`crops/ returned ${res.status}`);
+        return res.text();
+      }).then(html => new DOMParser().parseFromString(html, 'text/html'));
+      const article = (await guides).getElementById(`crop-${id}`);
+      if (crop !== id) return;        // another plant was opened meanwhile
+      const steps = [...article.querySelectorAll('.crop-block')].map((block, i) => {
+        const d = document.createElement('details'), summary = document.createElement('summary');
+        d.name = 'growpod-step';
+        d.open = i === 0;
+        summary.textContent = block.querySelector('h3').textContent;
+        d.append(summary, block.querySelector('ol, ul').cloneNode(true));
+        return d;
+      });
+      guide.replaceChildren(article.querySelector('.crop-facts').cloneNode(true), ...steps);
+      card.scrollTop = 0;
+    } catch (err) {
+      guides = null;                  // try again next time
+      console.error(`growpod guide: ${err.message}`);
+      if (crop === id) guide.textContent = 'The instructions didn’t load. Check your connection and pick the plant again.';
+    }
+  };
   const openCrop = id => {
-    const { name, latin, fact, view } = CROPS[id];
+    const { name, view } = CROPS[id];
     crop = id;
     card.hidden = false;
     card.querySelector('h3').textContent = name;
-    card.querySelector('i').textContent = latin;
-    card.querySelector('.growpod-fact').textContent = fact;
-    card.querySelector('a').href = document.querySelector(`.growpod-crops a[href$="#crop-${id}"]`).href;
+    showGuide(id);
     details.forEach(d => { d.open = false; });
     setApart(0);
-    flyTo(plants[id], view, 36);
-    audio.src = `assets/growpod-audio-v1/${id}.m4a`;
-    audio.play().catch(err => { if (err.name !== 'AbortError') console.error(`growpod audio: ${err.message}`); }); // aborted by the next plant
+    /* On wide screens the card covers the lower half, so aim below the plant. */
+    const wide = matchMedia('(min-width: 901px)').matches, below = wide ? 3.6 : 0;
+    flyTo(plants[id].clone().setY(plants[id].y - below), view, wide ? 48 : 36);
+    canvas.scrollIntoView({ block: wide ? 'nearest' : 'start' }); // on phones the card sits under the model
+    playClick();
   };
   const goHome = () => {
     crop = null;
     card.hidden = true;
-    audio.pause();
     const [y, distance] = goal ? APART : TOGETHER;
     flyTo(new THREE.Vector3(0, y, 0), ANGLE, distance);
   };
+  document.querySelectorAll('.growpod-crops li').forEach(li => {
+    if (!plants[li.dataset.crop]) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = li.textContent;
+    button.addEventListener('click', () => openCrop(li.dataset.crop));
+    li.replaceChildren(button);
+  });
   card.querySelector('button').addEventListener('click', () => {
     goHome();
     canvas.focus({ preventScroll: true });
   });
   sound.addEventListener('click', () => {
-    audio.muted = !audio.muted;
-    sound.setAttribute('aria-pressed', !audio.muted);
-    sound.textContent = audio.muted ? 'Sound off' : 'Sound on';
+    const on = sound.getAttribute('aria-pressed') !== 'true';
+    sound.setAttribute('aria-pressed', on);
+    sound.textContent = on ? 'Sound on' : 'Sound off';
   });
   stage.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && crop) {
@@ -854,7 +908,10 @@ export async function mountGrowPod(stage) {
     if (hit?.light) return toggle.click();
     if (hit?.crop) return openCrop(hit.crop.replace('crop-', ''));
     const entry = details.find(d => d.dataset.part === hit?.part);
-    if (entry) entry.open = !entry.open;
+    if (entry) {
+      partsList.open = true;
+      entry.open = !entry.open;
+    }
     else details.forEach(d => { d.open = false; });
   });
   canvas.addEventListener('pointermove', ev => {

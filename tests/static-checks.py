@@ -100,14 +100,19 @@ for script in ('main.js', 'crops.js', 'smart-garden.js', 'growpod.mjs'):
     if result.returncode != 0:
         fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
 
-# ---- every crop in the 3D Grow Pod has a close-up and a clip ---------------
+# ---- every crop in the 3D Grow Pod has a close-up and a guide ---------------
 pod = open('growpod.mjs', encoding='utf-8').read()
 listed = re.search(r'<ul class="growpod-crops">(.*?)</ul>', open('index.html', encoding='utf-8').read(), flags=re.S).group(1)
-for crop in re.findall(r'#crop-([a-z]+)"', listed):
+guides = open('crops/index.html', encoding='utf-8').read()
+pod_crops = re.findall(r'data-crop="([a-z]+)"', listed)
+if not pod_crops:
+    fail('index.html: no crops listed for the 3D Grow Pod')
+for crop in pod_crops:
+    article = re.search(rf'<article class="crop-panel" id="crop-{crop}".*?</article>', guides, flags=re.S)
+    if not article or 'class="crop-facts"' not in article.group(0) or 'class="crop-block"' not in article.group(0):
+        fail(f'crops/index.html: no instructions for {crop}, which the 3D Grow Pod shows')
     if not re.search(rf"^  {crop}: \{{ name: ", pod, flags=re.M):
         fail(f'growpod.mjs: no close-up in CROPS for {crop}')
-    if not os.path.exists(f'assets/growpod-audio-v1/{crop}.m4a'):
-        fail(f'growpod.mjs: no audio clip for {crop}')
 
 # ---- the smart garden form is fully translated ----------------------------
 garden = open('smart-garden.js', encoding='utf-8').read()
