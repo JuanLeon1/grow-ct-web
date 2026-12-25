@@ -100,6 +100,15 @@ for script in ('main.js', 'crops.js', 'growpod.mjs'):
     if result.returncode != 0:
         fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
 
+# ---- every crop in the 3D Grow Pod has a close-up and a clip ---------------
+pod = open('growpod.mjs', encoding='utf-8').read()
+listed = re.search(r'<ul class="growpod-crops">(.*?)</ul>', open('index.html', encoding='utf-8').read(), flags=re.S).group(1)
+for crop in re.findall(r'#crop-([a-z]+)"', listed):
+    if not re.search(rf"^  {crop}: \{{ name: ", pod, flags=re.M):
+        fail(f'growpod.mjs: no close-up in CROPS for {crop}')
+    if not os.path.exists(f'assets/growpod-audio-v1/{crop}.m4a'):
+        fail(f'growpod.mjs: no audio clip for {crop}')
+
 # ---- CSS is at least balanced -------------------------------------------
 if css.count('{') != css.count('}'):
     fail(f"styles.css braces unbalanced: {css.count('{')} open, {css.count('}')} close")

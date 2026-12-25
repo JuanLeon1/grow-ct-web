@@ -39,6 +39,23 @@ const HOLES = [
   ['lettuce', 4, 0.3, 2.6], ['spinach', 8.7, 3.9, 2.6], ['kale', 8.6, -3.5, 2.6],
 ];
 
+/* A click on a plant flies the camera to `view` (its angle round and down, in
+   radians), shows the fact and plays assets/growpod-audio-v1/<crop>.m4a. */
+const CROPS = {
+  kale: { name: 'Kale', latin: 'Brassica oleracea', view: [2.2, 1.12],
+    fact: 'Kale, broccoli, cabbage and cauliflower look like distant relatives. In fact they are all one species, shaped by generations of growers.' },
+  lettuce: { name: 'Green leaf lettuce', latin: 'Lactuca sativa', view: [0.05, 0.98],
+    fact: 'The ancient Egyptians grew lettuce for the oil in its seeds, and carved it on temple walls beside Min, their god of fertility.' },
+  spinach: { name: 'Spinach', latin: 'Spinacia oleracea', view: [0.65, 1.12],
+    fact: 'Spinach travelled east from Persia. By the year 647 it had reached China, where it became known as the Persian vegetable.' },
+  basil: { name: 'Basil', latin: 'Ocimum basilicum', view: [-0.6, 1.2],
+    fact: 'Basil takes its name from the Greek basilikon, meaning royal. An everyday kitchen herb, named for a king.' },
+  parsley: { name: 'Parsley', latin: 'Petroselinum crispum', view: [0.1, 1.0],
+    fact: 'To a black swallowtail butterfly, parsley is a nursery. Its caterpillars feed on the leaves before they take to the air.' },
+  scallions: { name: 'Scallions', latin: 'Allium fistulosum', view: [-2.2, 1.2],
+    fact: 'The word scallion comes from Ascalon, an ancient port on the Mediterranean, whose name the Romans gave to its onions.' },
+};
+
 /* Heights */
 const BASE_H = 4.4, RIM_Y = 15.2, DECK_Y = 14.9, LIGHT_Y = 27;
 const LIGHT_ON = 1.5;                             // grow light strength
@@ -624,25 +641,25 @@ export async function mountGrowPod(stage) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label',
     'Interactive 3D Grow Pod with six crops: kale, green leaf lettuce, spinach, basil, parsley and scallions. '
-    + 'Drag or use the arrow keys to turn it. The parts list and crop links next to it hold the same information.');
+    + 'Drag or use the arrow keys to turn it. Press Enter to visit each plant and read a fact about it, and Escape to go back.');
   stage.prepend(canvas);
 
   /* Whole garden in view: [height to look at, distance], together and apart.
      The camera backs off faster than the parts rise, so they stay in frame. */
-  const TOGETHER = [13.5, 88], APART = [29.5, 152];
+  const TOGETHER = [13.5, 88], APART = [29.5, 152], ANGLE = [0.55, 1.2];
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, TOGETHER[0], 0);
-  camera.position.setFromSphericalCoords(TOGETHER[1], 1.2, 0.55).add(controls.target);
+  camera.position.setFromSphericalCoords(TOGETHER[1], ANGLE[1], ANGLE[0]).add(controls.target);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.minDistance = 40;
+  controls.minDistance = 20;
   controls.maxDistance = 190;
   controls.minPolarAngle = 0.2;
   controls.maxPolarAngle = 1.95;      // low enough to look up at the LEDs
   canvas.style.touchAction = 'pan-y'; // OrbitControls blocks page scrolling on phones otherwise
 
   /* Render on demand: only while something is moving. */
-  let queued = false, last = 0, amount = 0, goal = 0;
+  let queued = false, last = 0, amount = 0, goal = 0, flight = null, crop = null;
   const ease = t => t * t * (3 - 2 * t);
   const step = dt => {
     const view = i => THREE.MathUtils.lerp(TOGETHER[i], APART[i], ease(Math.min(1, amount * 1.6)));
@@ -655,13 +672,35 @@ export async function mountGrowPod(stage) {
       part.rotation.x = a;
       part.position.set(to[0] * k, to[1] * k + LIGHT_Y * (1 - Math.cos(a)), to[2] * k - LIGHT_Y * Math.sin(a));
     }
+    if (flight || crop) return;       // the close-up has the camera
     controls.target.y = view(0);
     camera.position.copy(controls.target).add(offset.multiplyScalar(view(1))); // keeps the visitor's own angle and zoom
   };
+  /* Orbit round the garden, not through it. Takes a little longer than the
+     parts do, so they have settled when it lands. */
+  const flyTo = (target, [theta, phi], radius) => {
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const turn = THREE.MathUtils.euclideanModulo(theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
+    flight = { t: 0, from, start: controls.target.clone(), target, turn, phi, radius };
+    controls.enabled = false;
+    requestRender();
+  };
+  const fly = dt => {
+    const f = flight, k = ease(f.t = Math.min(1, f.t + dt / 1.9)), { lerp } = THREE.MathUtils;
+    controls.target.lerpVectors(f.start, f.target, k);
+    camera.position.setFromSphericalCoords(lerp(f.from.radius, f.radius, k), lerp(f.from.phi, f.phi, k), f.from.theta + f.turn * k)
+      .add(controls.target);
+    if (f.t === 1) { flight = null; controls.enabled = true; }
+  };
   const render = now => {
     queued = false;
+    const dt = Math.min((now - last) / 1000, 0.05);
     if (parts && amount !== goal) {
-      step(Math.min((now - last) / 1000, 0.05));
+      step(dt);
+      requestRender();
+    }
+    if (flight) {
+      fly(dt);
       requestRender();
     }
     last = now;
@@ -689,6 +728,7 @@ export async function mountGrowPod(stage) {
     const turn = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[ev.key];
     if (!turn) return;
     ev.preventDefault();
+    if (flight) return;
     const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
     s.theta += turn[0];
     s.phi = THREE.MathUtils.clamp(s.phi + turn[1], controls.minPolarAngle, controls.maxPolarAngle);
@@ -712,14 +752,68 @@ export async function mountGrowPod(stage) {
 
   /* Take apart, and the parts list: opening a part fades the others */
   const details = [...document.querySelectorAll('.growpod-parts details')];
+  const apart = stage.querySelector('#growPodApart');
+  const setApart = to => {
+    goal = to;
+    apart.setAttribute('aria-pressed', Boolean(goal));
+    apart.textContent = goal ? 'Put it together' : 'Take it apart';
+    requestRender();
+  };
+
+  /* Plant close-ups */
+  const plants = {};
+  root.traverse(o => {
+    const id = o.userData.crop?.replace('crop-', '');
+    if (id in CROPS) plants[id] ??= o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.1, 0));
+  });
+  const card = stage.querySelector('.growpod-card'), sound = stage.querySelector('#growPodSound');
+  const audio = new Audio();
+  const openCrop = id => {
+    const { name, latin, fact, view } = CROPS[id];
+    crop = id;
+    card.hidden = false;
+    card.querySelector('h3').textContent = name;
+    card.querySelector('i').textContent = latin;
+    card.querySelector('.growpod-fact').textContent = fact;
+    card.querySelector('a').href = document.querySelector(`.growpod-crops a[href$="#crop-${id}"]`).href;
+    details.forEach(d => { d.open = false; });
+    setApart(0);
+    flyTo(plants[id], view, 36);
+    audio.src = `assets/growpod-audio-v1/${id}.m4a`;
+    audio.play().catch(err => { if (err.name !== 'AbortError') console.error(`growpod audio: ${err.message}`); }); // aborted by the next plant
+  };
+  const goHome = () => {
+    crop = null;
+    card.hidden = true;
+    audio.pause();
+    const [y, distance] = goal ? APART : TOGETHER;
+    flyTo(new THREE.Vector3(0, y, 0), ANGLE, distance);
+  };
+  card.querySelector('button').addEventListener('click', () => {
+    goHome();
+    canvas.focus({ preventScroll: true });
+  });
+  sound.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    sound.setAttribute('aria-pressed', !audio.muted);
+    sound.textContent = audio.muted ? 'Sound off' : 'Sound on';
+  });
+  stage.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && crop) {
+      goHome();
+      canvas.focus({ preventScroll: true });
+    } else if (ev.key === 'Enter' && ev.target === canvas) {
+      const ids = Object.keys(CROPS).filter(id => plants[id]);
+      if (ids.length) openCrop(ids[(ids.indexOf(crop) + 1) % ids.length]);
+    }
+  });
+  details.forEach(d => d.addEventListener('toggle', () => { if (d.open && crop) goHome(); }));
+
   if (parts) {
-    const apart = stage.querySelector('#growPodApart');
     apart.hidden = false;
     apart.addEventListener('click', () => {
-      goal = goal ? 0 : 1;
-      apart.setAttribute('aria-pressed', Boolean(goal));
-      apart.textContent = goal ? 'Put it together' : 'Take it apart';
-      requestRender();
+      setApart(goal ? 0 : 1);
+      if (crop || flight) goHome();
     });
 
     const ghost = new THREE.MeshStandardMaterial({ color: 0xcfc8b8, transparent: true, opacity: 0.17, depthWrite: false });
@@ -738,7 +832,7 @@ export async function mountGrowPod(stage) {
   }
   stage.querySelector('.growpod-controls').hidden = false;
 
-  /* A click (not a drag) on a plant opens its guide; on a part, its entry */
+  /* A click (not a drag) on a plant opens its close-up; on a part, its entry */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const hitAt = ev => {
     const r = canvas.getBoundingClientRect();
@@ -758,7 +852,7 @@ export async function mountGrowPod(stage) {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
     const hit = hitAt(ev);
     if (hit?.light) return toggle.click();
-    if (hit?.crop) return document.querySelector(`.growpod-crops a[href$="#${hit.crop}"]`)?.click();
+    if (hit?.crop) return openCrop(hit.crop.replace('crop-', ''));
     const entry = details.find(d => d.dataset.part === hit?.part);
     if (entry) entry.open = !entry.open;
     else details.forEach(d => { d.open = false; });

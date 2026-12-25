@@ -605,6 +605,36 @@ section { overflow: hidden; }
 .growpod-stage canvas:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: var(--radius-lg); }
 .growpod-stage.is-live .growpod-fallback { display: none; }
 
+/* Over the bottom of the model; under it on small screens (below) */
+.growpod-stage.is-live { display: grid; grid-template-columns: minmax(0, 1fr); }
+.growpod-stage canvas { grid-area: 1 / 1; align-self: start; }
+.growpod-card {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  max-width: 440px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: .95rem;
+}
+.growpod-card[hidden] { display: none; }
+.growpod-card h3 { font-size: 1.25rem; color: var(--green); }
+.growpod-fact { margin: 6px 0 8px; }
+.growpod-card a,
+.growpod-card button {
+  margin-right: 16px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: 500 .9rem var(--font-body);
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.growpod-card :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
 .growpod-controls {
   display: flex;
   align-items: center;
@@ -649,6 +679,7 @@ section { overflow: hidden; }
   .growpod-stage { grid-column: 1; grid-row: auto; position: static; }
   .growpod-fallback,
   .growpod-stage canvas { max-height: 45vh; }
+  .growpod-card { grid-area: 2 / 1; max-width: none; margin-top: 8px; padding: 12px 16px; }
 }
 /* Tall phones and tablets: keep the model in view above the parts list */
 @media (max-width: 900px) and (min-height: 700px) {

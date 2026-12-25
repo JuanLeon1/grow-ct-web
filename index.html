@@ -214,10 +214,19 @@
           loading="lazy"
           decoding="async"
         />
+        <!-- Filled in by growpod.mjs when a plant is clicked -->
+        <div class="growpod-card" aria-live="polite" hidden>
+          <h3></h3>
+          <p><i></i></p>
+          <p class="growpod-fact"></p>
+          <a href="crops/">Read the growing guide</a>
+          <button type="button">Back to the garden</button>
+        </div>
         <figcaption class="growpod-controls" hidden>
           <button type="button" class="growpod-light" id="growPodApart" aria-pressed="false" hidden>Take it apart</button>
           <button type="button" class="growpod-light" id="growPodLight" aria-pressed="true">Light on</button>
-          <span>Drag to turn, scroll to zoom. Tap a part to see what it does, or a plant to open its guide</span>
+          <button type="button" class="growpod-light" id="growPodSound" aria-pressed="true">Sound on</button>
+          <span>Drag to turn, scroll to zoom. Tap a plant for a fact about it, or a part to see what it does</span>
         </figcaption>
       </figure>
 
