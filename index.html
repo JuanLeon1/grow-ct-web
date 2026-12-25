@@ -196,13 +196,14 @@
           a water tank and a grow light, so vegetables and herbs grow without a yard or a sunny window.
         </p>
         <p class="growpod-crops-label">The crops in this pod</p>
+        <!-- growpod.mjs turns these into buttons that open the plant on the 3D model -->
         <ul class="growpod-crops">
-          <li><a href="crops/#crop-kale">Kale</a></li>
-          <li><a href="crops/#crop-lettuce">Green leaf lettuce</a></li>
-          <li><a href="crops/#crop-spinach">Spinach</a></li>
-          <li><a href="crops/#crop-basil">Basil</a></li>
-          <li><a href="crops/#crop-parsley">Parsley</a></li>
-          <li><a href="crops/#crop-scallions">Scallions</a></li>
+          <li data-crop="kale">Kale</li>
+          <li data-crop="lettuce">Green leaf lettuce</li>
+          <li data-crop="spinach">Spinach</li>
+          <li data-crop="basil">Basil</li>
+          <li data-crop="parsley">Parsley</li>
+          <li data-crop="scallions">Scallions</li>
         </ul>
         <a href="smart-garden/" class="btn btn-red growpod-signup">Sign up for a smart garden</a>
       </div>
@@ -216,25 +217,26 @@
           loading="lazy"
           decoding="async"
         />
-        <!-- Filled in by growpod.mjs when a plant is clicked -->
-        <div class="growpod-card" aria-live="polite" hidden>
-          <h3></h3>
-          <p><i></i></p>
-          <p class="growpod-fact"></p>
-          <a href="crops/">Read the growing guide</a>
-          <button type="button">Back to the garden</button>
+        <!-- Filled in by growpod.mjs when a plant is clicked, with that crop's
+             instructions from crops/index.html. Edit them there. -->
+        <div class="growpod-card" hidden>
+          <div class="growpod-card-head">
+            <h3 aria-live="polite"></h3>
+            <button type="button">Back to the garden</button>
+          </div>
+          <div class="growpod-guide"></div>
         </div>
         <figcaption class="growpod-controls" hidden>
           <button type="button" class="growpod-light" id="growPodApart" aria-pressed="false" hidden>Take it apart</button>
           <button type="button" class="growpod-light" id="growPodLight" aria-pressed="true">Light on</button>
           <button type="button" class="growpod-light" id="growPodSound" aria-pressed="true">Sound on</button>
-          <span>Drag to turn, scroll to zoom. Tap a plant for a fact about it, or a part to see what it does</span>
+          <span>Drag to turn, scroll to zoom. Tap a plant to see how to grow it, or a part to see what it does</span>
         </figcaption>
       </figure>
 
       <!-- data-part matches a name in PARTS in growpod.mjs. Opening one shows it on the 3D model. -->
-      <div class="growpod-parts fade-in">
-        <h3>What’s inside</h3>
+      <details class="growpod-parts fade-in">
+        <summary><h3>Garden parts</h3></summary>
         <details name="growpod-part" data-part="hood">
           <summary>Light hood</summary>
           <p>The cover for the grow light. It moves up on the post as the plants get taller.</p>
@@ -279,7 +281,7 @@
           <summary>Power cord</summary>
           <p>Plugs into the back of the base and a regular wall outlet.</p>
         </details>
-      </div>
+      </details>
 
     </div>
   </section>

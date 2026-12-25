@@ -27,8 +27,8 @@ growpod.mjs       The 3D Grow Pod (three.js from jsDelivr, via the import map in
                   builds the model in code, piece by piece, so it can be taken
                   apart. assets/growpod-v3.webp is a picture of it, shown
                   without WebGL or with reduced motion. Clicking a plant opens
-                  a close-up with a fact and plays a sound effect,
-                  assets/growpod-audio-v1/<crop>.m4a (made with ElevenLabs).
+                  a close-up with its instructions, read from
+                  crops/index.html, and plays a click.
 assets/           logo.png, hero-produce.jpg, garden-farm.jpg,
                   growct-vision-v1.mp4 + growct-vision-poster-v1.jpg (vision video),
                   struggles-of-a-zip-code.pdf (the paper + Works Cited)
