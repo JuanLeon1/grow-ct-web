@@ -79,6 +79,8 @@ check_cache /assets/logo.png "public, max-age=31536000, immutable"
 check_cache /styles.css      "public, max-age=0, must-revalidate"
 check_cache /main.js         "public, max-age=0, must-revalidate"
 check_cache /crops.js        "public, max-age=0, must-revalidate"
+check_cache /lang.js         "public, max-age=0, must-revalidate"
+check_cache /i18n/home.js    "public, max-age=0, must-revalidate"
 check_cache /smart-garden.js "public, max-age=0, must-revalidate"
 check_cache /growpod.mjs     "public, max-age=0, must-revalidate"
 
