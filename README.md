@@ -16,11 +16,13 @@ crops/            index.html: Available crops, the six crops the club chose, wit
                   instructions. other/index.html: Other crops, the remaining pot guides.
 crops.js          Turns the guides on both crop pages into tabs.
 smart-garden/     index.html: the smart garden sign-up form, in English.
-smart-garden.js   Its Spanish and Portuguese text, language tabs and validation.
+smart-garden.js   Its Spanish and Portuguese text, and validation.
+lang.js           The English / Español / Português bars at the top of every page.
+i18n/             Spanish and Portuguese for every other page.
 research.css      Styles for the research paper (homepage section + paper page, print).
 research/         index.html — full text of "Struggles of a Zip Code".
 styles.css        All other styling. CSS custom properties at the top control the palette.
-main.js           Nav behaviour, scroll animations, event calendar, form handling,
+main.js           Nav behaviour, event calendar, form handling,
                   and lazy-loading the 3D Grow Pod.
 growpod.mjs       The 3D Grow Pod (three.js from jsDelivr, via the import map in
                   index.html). Tries assets/models/growpod-v1.glb first, else
@@ -44,6 +46,26 @@ tests/            Static checks and HTTP smoke tests. No dependencies.
 
 To change colors or fonts, edit the `:root` block at the top of `styles.css` — every
 color on the site is defined there once.
+
+## Languages
+
+Every page is written in English in its HTML, and `lang.js` swaps in the Spanish
+or Portuguese from `i18n/`. To change a sentence, edit it in the HTML **and**
+update its entry in `i18n/`, which looks like this:
+
+```js
+"English": [
+  "Spanish",
+  "Portuguese"
+]
+```
+
+The English there has to match the page exactly. `tests/static-checks.py` fails
+and names the sentence when it does not. The smart garden form keeps its
+translations in `smart-garden.js`.
+
+The visitor's choice is remembered across pages. To link straight to a language,
+add `#es` or `#pt`: `https://grow-ct.org/#es`.
 
 ## Forms
 

@@ -367,3 +367,29 @@ pending. That needs a deliberately broken pull request. Note that
 `git push --dry-run` proves nothing here — it does not evaluate server-side
 rules.
 
+---
+
+## 12. Translations are swapped in the browser
+
+**2026-12-26 · Accepted**
+
+Each page exists once, in English. `lang.js` looks its text up in `i18n/` and
+swaps in Spanish or Portuguese. The English sentence is the key, so the HTML
+needs no extra attributes and a repeated phrase is translated once.
+
+Rejected: separate `/es/` and `/pt/` copies of every page. They would work
+without JavaScript and appear in Spanish and Portuguese searches, but with no
+build step every edit would have to be made in three files.
+
+Costs: without JavaScript the site is English only, and search engines index the
+English. **Trigger to revisit:** wanting to be found in Spanish or Portuguese
+searches.
+
+---
+
+## 13. No fade-in on scroll
+
+**2026-12-26 · Accepted. Supersedes the `.fade-in` part of #7.**
+
+The scroll animation is gone, so every block is visible as soon as the page
+loads. It left the hero blank for a moment on every visit. The rest of #7 stands.

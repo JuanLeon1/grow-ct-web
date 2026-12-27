@@ -1,20 +1,3 @@
-/* ── IntersectionObserver — fade-in animations ──
-   Runs first, and only here do we hide the content: .js-animate is what
-   makes .fade-in transparent (see styles.css). If anything below this
-   block throws, the page still renders normally. */
-document.documentElement.classList.add('js-animate');
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target); /* animate once */
-    }
-  });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
 /* ── Sticky nav shadow ── */
 const navbar = document.getElementById('navbar');
 
@@ -77,7 +60,7 @@ navLinksEl?.querySelectorAll('a').forEach(a => {
    than the only path.
 
    The smart garden form sets data-sending and data-error in the visitor's
-   language (see smart-garden.js); the others use the English below. */
+   language (see smart-garden.js); lang.js translates the English below. */
 function wireFormspreeForm(formId, confirmId, pickHideTarget) {
   const form    = document.getElementById(formId);
   const confirm = document.getElementById(confirmId);
@@ -96,7 +79,7 @@ function wireFormspreeForm(formId, confirmId, pickHideTarget) {
     e.preventDefault();
     if (form.dataset.submitting) return; /* ignore double clicks */
 
-    const label = button.textContent;
+    const label = [...button.childNodes]; /* the nodes, so lang.js can still switch them */
     form.dataset.submitting = 'true';
     button.disabled = true;
     button.textContent = form.dataset.sending || 'Sending…';
@@ -127,7 +110,7 @@ function wireFormspreeForm(formId, confirmId, pickHideTarget) {
       showError(form.dataset.error || "Sorry — that didn't send. Please try again in a moment, or "
         + 'reach us at the email address in the Contact section.');
       button.disabled = false;
-      button.textContent = label;
+      button.replaceChildren(...label);
     } finally {
       delete form.dataset.submitting;
     }
@@ -154,6 +137,8 @@ wireFormspreeForm('gardenForm',  'gardenConfirm', submitButton);
        link: ''                            // optional — a URL for more info/RSVP
      },
 
+   To translate an event, add its title and description to i18n/home.js.
+
    Save the file and the calendar + "Upcoming Events" list below it update
    automatically. Nothing else on the page needs to change.
 ============================================================ */
@@ -171,10 +156,7 @@ const FUNDRAISING_EVENTS = [
 
   if (!grid || !eventsList) return; // fundraising section not on this page
 
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const formatDate = (date, options) => date.toLocaleDateString(document.documentElement.lang, options);
 
   const eventsByDate = {};
   FUNDRAISING_EVENTS.forEach(ev => {
@@ -189,7 +171,10 @@ const FUNDRAISING_EVENTS = [
   function toDateString(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
 
   function renderCalendar() {
-    monthLabel.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+    monthLabel.textContent = formatDate(new Date(viewYear, viewMonth, 1), { month: 'long', year: 'numeric' });
+    document.querySelectorAll('.calendar-weekdays span').forEach((day, i) => {
+      day.textContent = formatDate(new Date(2026, 1, 1 + i), { weekday: 'narrow' }); /* 1 Feb 2026 was a Sunday */
+    });
     grid.innerHTML = '';
 
     const firstDay    = new Date(viewYear, viewMonth, 1).getDay();
@@ -257,7 +242,7 @@ const FUNDRAISING_EVENTS = [
       li.dataset.date = ev.date;
       li.innerHTML = `
         <div class="event-date-badge">
-          <span class="event-date-month">${monthNames[evDate.getMonth()].slice(0, 3)}</span>
+          <span class="event-date-month">${formatDate(evDate, { month: 'short' })}</span>
           <span class="event-date-day">${evDate.getDate()}</span>
         </div>
         <div class="event-item-body">
@@ -296,6 +281,10 @@ const FUNDRAISING_EVENTS = [
 
   renderCalendar();
   renderEventsList();
+  document.addEventListener('sitelanguage', () => {
+    renderCalendar();
+    renderEventsList();
+  });
 })();
 
 /* ── Grow Pod 3D model ──

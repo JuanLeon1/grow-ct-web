@@ -13,10 +13,12 @@ endpoint.
 WARNINGS are unfinished content — the "Before going live" list in README.md.
 They do not fail the build, because a permanently red check is one nobody reads.
 """
+import json
 import os
 import re
 import subprocess
 import sys
+from html.parser import HTMLParser
 
 STRICT = '--strict' in sys.argv
 fails, warns = [], []
@@ -95,7 +97,7 @@ for page in PAGES:
             fail(f'{page}: link to {path}#{anchor} but that page has no such guide')
 
 # ---- JavaScript parses ---------------------------------------------------
-for script in ('main.js', 'crops.js', 'smart-garden.js', 'growpod.mjs'):
+for script in ('main.js', 'lang.js', 'crops.js', 'smart-garden.js', 'growpod.mjs'):
     result = subprocess.run(['node', '--check', script], capture_output=True, text=True)
     if result.returncode != 0:
         fail(f'{script} does not parse: {result.stderr.strip().splitlines()[0]}')
@@ -113,6 +115,67 @@ for crop in pod_crops:
         fail(f'crops/index.html: no instructions for {crop}, which the 3D Grow Pod shows')
     if not re.search(rf"^  {crop}: \{{ name: ", pod, flags=re.M):
         fail(f'growpod.mjs: no close-up in CROPS for {crop}')
+
+# ---- every sentence is in i18n/, in Spanish and Portuguese -----------------
+class PageText(HTMLParser):
+    """Collects the same pieces of text lang.js looks up: one per text node."""
+    VOID = {'meta', 'link', 'img', 'br', 'input', 'source', 'hr'}
+
+    def __init__(self):
+        super().__init__()
+        self.found, self.skipping, self.text = set(), [], ''
+
+    def flush(self):
+        self.found.add(' '.join(self.text.split()))
+        self.text = ''
+
+    def handle_starttag(self, tag, attrs):
+        self.flush()
+        attrs = dict(attrs)
+        skip = bool(self.skipping and self.skipping[-1]) or tag in ('script', 'style') \
+            or attrs.get('translate') == 'no' or 'data-i18n' in attrs
+        if not skip:
+            self.found.update(' '.join((attrs.get(a) or '').split()) for a in ('alt', 'aria-label', 'placeholder'))
+        if tag not in self.VOID:
+            self.skipping.append(skip)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.skipping.pop()
+
+    def handle_endtag(self, tag):
+        self.flush()
+        self.skipping.pop()
+
+    def handle_comment(self, data): self.flush()
+
+    def handle_data(self, data):
+        if not self.skipping[-1:] == [True]:
+            self.text += data
+
+# Names, addresses and samples that read the same in every language.
+SAME = {'Grow CT', '© 2026 Grow CT.', 'Westport, CT', 'Wakeman Town Farm', '+ Filling in the Blanks', 'Instagram',
+        'Staples High School • Westport, CT', 'Derin Leon', 'Derin Leon ·', 'Levi Fieldman', 'James Papp',
+        'Mateo Riera', 'Jane Smith', 'Smart Garden Sign-Up — Grow CT',
+        'Month Year'}  # replaced by main.js; the smart garden title is in smart-garden.js
+for page in PAGES + ['research/index.html']:
+    page_raw = open(page, encoding='utf-8').read()
+    have = {}
+    for name in re.findall(r'src="[./]*(i18n/[^"]+)"', page_raw):
+        found = re.search(r'\|\| \{\}, (\{.*\})\);', open(name, encoding='utf-8').read(), flags=re.S)
+        try:
+            have.update(json.loads(found.group(1)))
+        except (AttributeError, ValueError) as err:
+            fail(f'{name}: not valid JSON inside, probably a missing or extra comma or quote: {err}')
+    for english, pair in have.items():
+        if not (isinstance(pair, list) and len(pair) == 2 and all(pair)):
+            fail(f'{page}: needs exactly one Spanish and one Portuguese translation: "{english[:60]}"')
+    reader = PageText()
+    reader.feed(page_raw)
+    for text in sorted(reader.found - set(have) - SAME):
+        if re.search(r'[A-Za-z]{3}', text) and '@' not in text:
+            fail(f'{page}: not translated in i18n/: "{text[:60]}"')
 
 # ---- the smart garden form is fully translated ----------------------------
 garden = open('smart-garden.js', encoding='utf-8').read()

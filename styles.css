@@ -110,25 +110,6 @@ section { overflow: hidden; }
 }
 .btn-red:hover { background: var(--red-dark); }
 
-/* Fade-in animation.
-   Content is visible by default; main.js adds .js-animate to <html> just
-   before it starts observing, so a JS failure leaves the page readable
-   rather than blank. */
-.fade-in {
-  transition: opacity .65s ease, transform .65s ease;
-}
-.js-animate .fade-in {
-  opacity: 0;
-  transform: translateY(28px);
-}
-.js-animate .fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.fade-in.delay-1 { transition-delay: .1s; }
-.fade-in.delay-2 { transition-delay: .2s; }
-.fade-in.delay-3 { transition-delay: .3s; }
-
 /* Kraft-paper garden tag. Used only for crop types and the hero location. */
 .kraft-tag {
   position: relative;
@@ -158,9 +139,34 @@ section { overflow: hidden; }
 /* ============================================================
    NAVIGATION
 ============================================================ */
+/* Language bars, added by lang.js. They scroll away; the navbar stays. */
+.lang-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(1140px, 100%);
+  margin-inline: auto;
+  padding: 8px clamp(1.25rem, 5vw, 3rem) 0;
+}
+.lang-bar button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--cream-dark);
+  font: 500 .88rem var(--font-body);
+  color: var(--green);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.lang-bar button:hover { background: var(--kraft); }
+.lang-bar button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.lang-bar button[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+@media print { .lang-bar { display: none; } }
+
 #navbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
+  position: sticky;
+  top: 0;
+  margin-bottom: -72px; /* its own height, so pages start underneath it */
   z-index: 1000;
   background: var(--cream);
   border-bottom: 1px solid transparent;
@@ -244,7 +250,7 @@ section { overflow: hidden; }
 .nav-toggle.open span:nth-child(2) { opacity: 0; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) { /* the Spanish menu needs the most room */
   .nav-toggle { display: flex; }
   .nav-links {
     display: none;
@@ -381,7 +387,6 @@ section { overflow: hidden; }
   align-items: start;
 }
 
-.mission-left .section-label { color: rgba(245,240,232,.7); }
 .mission-left .section-heading { color: var(--cream); margin-bottom: 1.5rem; }
 
 .mission-statement {
@@ -420,11 +425,9 @@ section { overflow: hidden; }
 }
 
 .partner-box {
-  background: rgba(255,255,255,.10);
-  border: 1px solid rgba(255,255,255,.18);
+  background: var(--green-dark);
   border-radius: var(--radius-lg);
-  padding: 1.8rem;
-  backdrop-filter: blur(4px);
+  padding: 28px;
 }
 
 .partner-box-label {
@@ -1145,30 +1148,12 @@ section { overflow: hidden; }
 }
 
 .team-card {
-  background: var(--white);
-  border-radius: var(--radius-lg);
-  padding: 28px 20px;
-  text-align: center;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--cream-dark);
+  padding-top: 16px;
+  border-top: 2px solid var(--green);
 }
 
 @media (max-width: 1024px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px)  { .team-grid { grid-template-columns: 1fr; } }
-
-.avatar {
-  width: 72px; height: 72px;
-  border-radius: 50%;
-  background: rgba(45,80,22,.10);
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 1rem;
-}
 
 .team-name {
   font-family: var(--font-display);
@@ -1205,7 +1190,6 @@ section { overflow: hidden; }
   align-items: center;
 }
 
-.signup-left .section-label { color: rgba(245,240,232,.7); }
 .signup-left .section-heading { color: var(--cream); margin-bottom: 1rem; }
 .signup-left .section-sub { color: rgba(245,240,232,.75); }
 
@@ -1344,26 +1328,6 @@ button[disabled] { opacity: .65; cursor: progress; }
   padding-bottom: clamp(4rem, 9vw, 6rem);
 }
 .garden-page > .container { max-width: 720px; }
-
-.lang-tabs {
-  display: flex;
-  border-bottom: 2px solid var(--green);
-  margin-bottom: 2rem;
-}
-.lang-tabs[hidden] { display: none; }
-.lang-tab {
-  flex: 1;
-  padding: .8rem .5rem;
-  border: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: none;
-  font: 600 1rem var(--font-body);
-  color: var(--green);
-  cursor: pointer;
-}
-.lang-tab:hover { background: var(--cream-dark); }
-.lang-tab:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.lang-tab[aria-pressed="true"] { background: var(--green); color: var(--cream); }
 
 .garden-intro { margin-bottom: 2rem; }
 .garden-intro p { margin-top: .8rem; color: var(--text-mid); }

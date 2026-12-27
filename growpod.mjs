@@ -839,7 +839,7 @@ export async function mountGrowPod(stage) {
     if (!plants[li.dataset.crop]) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = li.textContent;
+    button.append(...li.childNodes); // moved, not copied, so lang.js can still switch its language
     button.addEventListener('click', () => openCrop(li.dataset.crop));
     li.replaceChildren(button);
   });

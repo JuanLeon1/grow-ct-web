@@ -1,5 +1,6 @@
-/* ── Smart garden sign-up: languages and validation ──
-   Used by smart-garden/. English page text lives in that HTML; each key here
+/* ── Smart garden sign-up: translations and validation ──
+   Used by smart-garden/. ../lang.js draws the language bars and says when the
+   language changes. English page text lives in that HTML; each key here
    matches a data-i18n there. `en` holds only the messages the HTML has no
    place for. Sending is wireFormspreeForm() in main.js. */
 const GARDEN_TEXT = {
@@ -120,10 +121,8 @@ const GARDEN_TEXT = {
 
 (function initGardenForm() {
   const form = document.getElementById('gardenForm');
-  const tabsWrap = document.getElementById('langTabs');
-  if (!form || !tabsWrap) return;
+  if (!form) return;
 
-  const tabs = [...tabsWrap.querySelectorAll('.lang-tab')];
   const translated = [...document.querySelectorAll('[data-i18n]')];
   translated.forEach(el => { GARDEN_TEXT.en[el.dataset.i18n] = el.textContent; });
 
@@ -154,27 +153,18 @@ const GARDEN_TEXT = {
     document.getElementById('gardenAdultNote').hidden = !no.checked;
   }
 
-  function setLanguage(lang) {
-    const tab = tabs.find(t => t.dataset.lang === lang) || tabs[0];
-    text = GARDEN_TEXT[tab.dataset.lang];
+  function showLanguage() {
+    const lang = document.documentElement.lang.slice(0, 2);
+    text = GARDEN_TEXT[lang];
     translated.forEach(el => { el.textContent = text[el.dataset.i18n]; });
-    tabs.forEach(t => t.setAttribute('aria-pressed', t === tab));
-    document.documentElement.lang = tab.lang;
     document.title = `${text.title} — Grow CT`;
     document.getElementById('gardenLanguage').value =
-      { en: 'English', es: 'Spanish', pt: 'Portuguese' }[tab.dataset.lang];
+      { en: 'English', es: 'Spanish', pt: 'Portuguese' }[lang];
     form.dataset.sending = text.sending;
     form.dataset.error = text.failed;
     document.getElementById('gardenError').hidden = true;
     validate();
   }
-
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    setLanguage(tab.dataset.lang);
-    history.replaceState(null, '', `#${tab.dataset.lang}`);
-  }));
-  const fromHash = () => setLanguage(window.location.hash.slice(1));
-  window.addEventListener('hashchange', fromHash);
 
   form.addEventListener('input', validate);
   form.addEventListener('change', validate);
@@ -184,6 +174,6 @@ const GARDEN_TEXT = {
     if (!e.formData.get('email')) e.formData.delete('email');
   });
 
-  tabsWrap.hidden = false;
-  fromHash();
+  document.addEventListener('sitelanguage', showLanguage);
+  showLanguage();
 })();
